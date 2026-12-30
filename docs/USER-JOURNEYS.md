@@ -1,0 +1,226 @@
+# User Journeys & UX Requirements
+
+**Project:** ملعب الثغر — شندي  
+**Document type:** Product / UX requirements  
+**Status:** Working specification for implementation
+
+## 1. Purpose
+
+Define two straightforward user journeys for the Khomasiat website:
+
+1. A first-time visitor who has just arrived at the website.
+2. A returning visitor who already has a registered team and wants to book a playing time.
+
+The interface should remain simple, direct, Arabic-first, and suitable for phone screens. Avoid unnecessary steps, duplicate information, and dashboard-like complexity for ordinary visitors.
+
+## 2. Core UX principles
+
+- Make the visitor's next action obvious.
+- Separate the two main paths on the homepage.
+- Do not make returning teams repeat the introduction or team-registration process.
+- Keep forms short and ask only for information needed at that step.
+- Show unavailable times clearly and prevent selecting them.
+- Use familiar, natural Sudanese Arabic wording.
+- Make the mobile experience a priority.
+- After completing an action, show clear feedback and the next useful action.
+
+## 3. Journey A — First-time visitor
+
+### Goal
+
+Help a new visitor understand the service, discover existing teams, register a team if needed, and reach the booking process without confusion.
+
+### Step A1 — Landing page
+
+The homepage is the main decision point. It should introduce the venue briefly and present two clear paths:
+
+**Path 1: «عندك فريق ومسجّل معانا؟»**
+- Supporting text: «أختار فريقك واحجز الزمن المناسب.»
+- Primary action: «احجز لفريقك»
+- This leads directly to the existing-team booking flow.
+
+**Path 2: «أول مرة تزورنا؟»**
+- Supporting text: «شوف الفرق الموجودة أو سجّل فريقك الجديد.»
+- Primary action: «استكشف الفرق»
+- This leads to the teams discovery / registration area.
+
+Suggested landing-page content:
+- Venue name: «ملعب الثغر • شندي»
+- Main heading: «جاهز للكورة؟»
+- Supporting line: «احجز زمنك وتعال ألعب في ملعب الثغر.»
+- A concise indication of the playing hours, where accurate.
+
+Do not overload the landing page with administrative statistics or secondary information. The two actions should be visually prominent.
+
+### Step A2 — Explore existing teams
+
+Show a simple list of registered teams.
+
+Each team entry should show, where available:
+- Team name.
+- Captain name.
+- Captain phone number.
+- Player names, without making the card excessively long.
+
+A visitor interested in joining a team can use the captain's contact number to contact them. Do not imply that the website has an in-app team-joining or messaging feature unless one is implemented.
+
+Provide a clear action to register a new team, such as «سجّل فريقك».
+
+### Step A3 — Register a new team
+
+Keep team registration straightforward. Collect:
+- Team name.
+- Captain name.
+- Captain phone number (required).
+- Player names (optional; allow any number of names).
+
+The captain's phone number is required so the venue can contact the responsible person about the team and its booking. Validate the format at a basic level and display a helpful error if it is invalid.
+
+Do not describe basic phone-number collection as verified identity or ownership. SMS/OTP verification would be a separate future capability.
+
+### Step A4 — Continue directly to booking
+
+After successful team registration:
+- Show a clear success message, for example: «تمام، الفريق اتضاف.»
+- Present an immediate action: «احجز زمن لفريقك».
+- Carry the newly created team into the booking flow as the selected team.
+
+Do not force the user to return to the homepage, find the team again, or repeat the registration details.
+
+## 4. Journey B — Returning visitor with an existing team
+
+### Goal
+
+Allow a returning team to book a date and available time with as few steps as practical.
+
+### Step B1 — Choose the existing-team path
+
+From the homepage, the visitor selects «عندك فريق ومسجّل معانا؟» / «احجز لفريقك».
+
+Take the visitor directly to booking. Do not require them to browse the teams list first.
+
+### Step B2 — Select the team
+
+Show registered teams in a simple selector or list.
+
+- The visitor selects the team making the booking.
+- Display the selected team clearly in the booking summary.
+- If no teams are available, explain that a team must be registered first and provide a direct link/action to register one.
+
+### Step B3 — Select date and time
+
+- Allow selection of today or a future date; past dates must not be bookable.
+- Show the available time slots for the selected date.
+- Clearly distinguish available and booked slots.
+- Disable booked slots so they cannot be selected.
+- When the date changes, update the availability display for that date.
+- If the previously selected time is unavailable on the newly selected date, select a valid available time or ask the visitor to choose another.
+
+The current prototype time slots are 17:00 through 23:00. Treat these as configurable product data rather than wording that should be duplicated throughout the interface.
+
+### Step B4 — Review and confirm
+
+Before confirmation, show a compact summary:
+- Team name.
+- Selected date.
+- Selected time.
+- Captain/contact details where useful.
+
+The visitor should be able to correct the date, time, or team before confirming.
+
+On submission:
+- Check availability again before creating the booking.
+- Prevent a duplicate booking for an already occupied date/time.
+- If the time has become unavailable, explain this and let the visitor choose another.
+- If successful, save the booking and show a clear confirmation.
+
+### Step B5 — Confirmation
+
+Use concise, friendly wording, for example:
+
+«تمام، حجز فريقك اتسجّل.»
+
+Show the booking details:
+- Team name.
+- Date.
+- Time.
+
+Provide a simple way to return to the homepage or view the booking. Do not imply that a booking has been manually reviewed or separately approved unless that process exists.
+
+## 5. Shared interface and behaviour requirements
+
+| Area | Requirement |
+|---|---|
+| Homepage | Present the two journeys as the main choices. |
+| Navigation | Keep navigation minimal and labels understandable. |
+| Team registration | Require captain phone number; player list remains optional and unlimited. |
+| Booking | Require team, date, and available time. |
+| Availability | Booked times are visibly unavailable and cannot be selected. |
+| Feedback | Show clear success and error messages close to the relevant action. |
+| Mobile | Forms, buttons, time slots, and team cards must work comfortably on narrow screens. |
+| Language | Use consistent, natural Sudanese Arabic throughout the visitor experience. |
+| Continuity | After team creation, carry the new team directly into booking. |
+
+## 6. Suggested wording
+
+Use wording consistently and avoid switching between multiple labels for the same action.
+
+| Purpose | Suggested Arabic wording |
+|---|---|
+| Main welcome | «يا مرحب بيك» |
+| Main heading | «جاهز للكورة؟» |
+| Main supporting line | «احجز زمنك وتعال ألعب.» |
+| Existing team path | «عندك فريق ومسجّل معانا؟» |
+| Existing team action | «احجز لفريقك» |
+| New visitor path | «أول مرة تزورنا؟» |
+| Explore teams | «استكشف الفرق» |
+| Register team | «سجّل فريقك» |
+| Continue after registration | «احجز زمن لفريقك» |
+| Unavailable slot | «محجوز» |
+| Available slot | «متاح» |
+| Booking success | «تمام، حجز فريقك اتسجّل.» |
+
+## 7. Important current technical limitation
+
+The current MVP stores teams and bookings in browser `localStorage`. This means:
+- Data is stored only in the current browser/device.
+- A team registered on one device will not automatically appear on another visitor's device.
+- Bookings are not yet shared or synchronized between users.
+- Availability shown on separate devices cannot be trusted as a shared live schedule.
+
+Therefore, the two journeys above define the intended user experience, but the current local-storage implementation is only a single-device prototype. A real public booking service requires shared server-side storage and server-side availability checks before confirming a booking.
+
+The captain phone number is collected for contact purposes, but basic format validation does not verify that the person owns or controls the number. SMS/OTP verification is not currently included.
+
+## 8. Acceptance checklist
+
+### First-time visitor
+- [ ] Homepage clearly presents the existing-team and first-time-visitor paths.
+- [ ] New visitor can view the registered teams.
+- [ ] New visitor can open team registration.
+- [ ] Team registration requires team name, captain name, and captain phone number.
+- [ ] Player names are optional and not limited to ten.
+- [ ] Invalid phone-number input produces a clear message.
+- [ ] Successful registration offers an immediate route to booking.
+- [ ] Newly registered team is already selected in the booking flow.
+
+### Returning team
+- [ ] Existing-team path opens booking directly.
+- [ ] Visitor can select a registered team.
+- [ ] Empty team list provides a clear registration route.
+- [ ] Visitor can choose a valid date.
+- [ ] Availability corresponds to the selected date.
+- [ ] Booked slots are disabled and labelled.
+- [ ] Visitor can review team, date, and time before confirmation.
+- [ ] Duplicate or unavailable booking is rejected with a helpful message.
+- [ ] Successful booking displays the booking details.
+
+### Overall experience
+- [ ] Both journeys are usable on mobile.
+- [ ] The interface remains visually simple and avoids unnecessary steps.
+- [ ] Arabic wording is consistent and natural.
+- [ ] The interface does not claim shared, live, or verified behaviour that the current implementation does not support.
+
+## 9. Implementation guidance
+
+Use this document as the reference when changing the homepage, team registration, booking form, and confirmation states. Keep the implementation aligned with the existing React + Vite structure and current visual direction. Do not introduce a new backend, authentication, SMS verification, payment flow, or other major infrastructure as part of the UI journey work unless separately agreed.
