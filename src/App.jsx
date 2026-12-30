@@ -1,113 +1,205 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
 const TIMES = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+};
 const read = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
 };
 const formatDate = (value) => new Date(value + 'T12:00:00').toLocaleDateString('ar-SD', { weekday: 'long', day: 'numeric', month: 'long' });
+const formatTime = (value) => {
+  const [hour, minute] = value.split(':').map(Number);
+  return `${hour > 12 ? hour - 12 : hour === 0 ? 12 : hour}:${String(minute).padStart(2, '0')} ${hour >= 12 ? 'م' : 'ص'}`;
+};
 
 export default function App() {
-  const [tab, setTab] = useState('home');
+  const [view, setView] = useState('home');
   const [bookings, setBookings] = useState(() => read('thaghr-bookings', []));
   const [teams, setTeams] = useState(() => read('thaghr-teams', [
-    { id: 1, name: 'فريق الأصدقاء', captain: 'محمد', players: ['محمد', 'أحمد', 'عمر', 'خالد', 'مصعب'] },
-    { id: 2, name: 'فريق الحي', captain: 'عبدالله', players: ['عبدالله', 'يوسف', 'حسن', 'علي', 'طارق'] }
+    { id: 1, name: 'فريق الأصدقاء', captain: 'محمد', phone: '', players: ['محمد', 'أحمد', 'عمر', 'خالد', 'مصعب'] },
+    { id: 2, name: 'فريق الحي', captain: 'عبدالله', phone: '', players: ['عبدالله', 'يوسف', 'حسن', 'علي', 'طارق'] }
   ]));
   const [notice, setNotice] = useState('');
   const [date, setDate] = useState(today());
-  const [time, setTime] = useState('19:00');
-  const [teamId, setTeamId] = useState('1');
-  const [contact, setContact] = useState('');
+  const [time, setTime] = useState('');
+  const [teamId, setTeamId] = useState('');
   const [newTeam, setNewTeam] = useState({ name: '', captain: '', phone: '', players: '' });
+  const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => localStorage.setItem('thaghr-bookings', JSON.stringify(bookings)), [bookings]);
   useEffect(() => localStorage.setItem('thaghr-teams', JSON.stringify(teams)), [teams]);
 
-  const todaysBookings = bookings.filter(b => b.date === today()).sort((a, b) => a.time.localeCompare(b.time));
-  const occupied = useMemo(() => new Set(bookings.filter(b => b.date === date).map(b => b.time)), [bookings, date]);
+  const occupied = useMemo(
+    () => new Set(bookings.filter(b => b.date === date).map(b => b.time)),
+    [bookings, date]
+  );
+  const selectedTeam = teams.find(team => String(team.id) === String(teamId));
 
-  function createBooking(e) {
-    e.preventDefault();
-    if (occupied.has(time)) return setNotice('الزمن ده محجوز، اختار زمن تاني.');
-    const team = teams.find(t => String(t.id) === teamId);
-    if (!team) return setNotice('سجّل فريق أول، وبعد داك كمل الحجز.');
-    setBookings(current => [...current, { id: Date.now(), date, time, teamId: team.id, teamName: team.name, contact, status: 'confirmed' }].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)));
-    setNotice('تمام، حجزك اتسجّل.');
-    setContact('');
+  function openBooking(preselectedTeamId = '') {
+    setTeamId(String(preselectedTeamId || ''));
+    setDate(today());
+    const takenToday = new Set(bookings.filter(b => b.date === today()).map(b => b.time));
+    setTime(TIMES.find(slot => !takenToday.has(slot)) || '');
+    setNotice('');
+    setView('booking');
+  }
+
+  function changeDate(nextDate) {
+    setDate(nextDate);
+    const taken = new Set(bookings.filter(b => b.date === nextDate).map(b => b.time));
+    setTime(current => current && !taken.has(current) ? current : (TIMES.find(slot => !taken.has(slot)) || ''));
   }
 
   function addTeam(e) {
     e.preventDefault();
-    const players = newTeam.players.split(/[،,\n]/).map(x => x.trim()).filter(Boolean);
-    if (!newTeam.name.trim() || !newTeam.captain.trim() || !newTeam.phone.trim()) return setNotice('أكتب اسم الفريق واسم الكابتن ورقم تلفونه.');
+    const players = newTeam.players.split(/[،,\n]/).map(name => name.trim()).filter(Boolean);
+    if (!newTeam.name.trim() || !newTeam.captain.trim() || !newTeam.phone.trim()) {
+      setNotice('أكتب اسم الفريق واسم الكابتن ورقم تلفونه.');
+      return;
+    }
     const phone = newTeam.phone.trim();
-    if (!/^[+0-9()\\s-]{9,18}$/.test(phone)) return setNotice('راجع رقم تلفون الكابتن وأكتبه بصورة صحيحة.');
-    setTeams(current => [...current, { id: Date.now(), name: newTeam.name.trim(), captain: newTeam.captain.trim(), phone, players }]);
+    if (!/^[+0-9()\s-]{9,18}$/.test(phone)) {
+      setNotice('راجع رقم تلفون الكابتن وأكتبه بصورة صحيحة.');
+      return;
+    }
+    const team = {
+      id: Date.now(),
+      name: newTeam.name.trim(),
+      captain: newTeam.captain.trim(),
+      phone,
+      players
+    };
+    setTeams(current => [...current, team]);
     setNewTeam({ name: '', captain: '', phone: '', players: '' });
-    setNotice('تمام، الفريق اتضاف.');
+    setTeamId(String(team.id));
+    setNotice('تمام، الفريق اتضاف. اختار الزمن المناسب.');
+    openBooking(team.id);
   }
 
-  function cancelBooking(id) {
-    if (!window.confirm('متأكد داير تلغي الحجز؟')) return;
-    setBookings(current => current.filter(b => b.id !== id));
+  function createBooking(e) {
+    e.preventDefault();
+    const team = teams.find(item => String(item.id) === String(teamId));
+    if (!team) {
+      setNotice('اختار فريقك أول.');
+      return;
+    }
+    if (!date || date < today()) {
+      setNotice('اختار اليوم أو يوم جاي.');
+      return;
+    }
+    if (!time || !TIMES.includes(time)) {
+      setNotice('اختار الزمن المناسب.');
+      return;
+    }
+    const latestOccupied = bookings.some(item => item.date === date && item.time === time);
+    if (latestOccupied) {
+      setNotice('الزمن ده اتحجز، اختار زمن تاني.');
+      setTime('');
+      return;
+    }
+    const booking = {
+      id: Date.now(),
+      date,
+      time,
+      teamId: team.id,
+      teamName: team.name,
+      captain: team.captain,
+      captainPhone: team.phone || '',
+      status: 'confirmed'
+    };
+    setBookings(current => [...current, booking].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)));
+    setConfirmation(booking);
+    setNotice('');
+    setView('confirmation');
   }
 
-  return <div className="app-shell">
-    <aside className="sidebar">
-      <a className="brand" href="#" onClick={e => { e.preventDefault(); setTab('home'); }}>
-        <span className="brand-mark">ث</span><span><strong>الثغر</strong><small>إدارة الخماسيات</small></span>
-      </a>
-      <div className="venue-chip"><span className="live-dot" /> ملعب الثغر <span className="venue-sub">• شندي</span></div>
-      <nav>
-        <button className={tab === 'home' ? 'nav-link active' : 'nav-link'} onClick={() => setTab('home')}><span>▦</span> الرئيسية</button>
-        <button className={tab === 'bookings' ? 'nav-link active' : 'nav-link'} onClick={() => setTab('bookings')}><span>▣</span> الحجوزات</button>
-        <button className={tab === 'teams' ? 'nav-link active' : 'nav-link'} onClick={() => setTab('teams')}><span>♙</span> الفرق واللاعبون</button>
-      </nav>
-      <div className="sidebar-bottom"><div className="pitch-mini">⚽</div><p>كورتك تبدأ<br/>بحجز مرتب.</p><small>الإصدار الأول · 2026</small></div>
-    </aside>
+  function backHome() {
+    setNotice('');
+    setView('home');
+  }
 
-    <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">ملعب الثغر</span><h1>{tab === 'home' ? 'يا مرحب بيك 👋' : tab === 'bookings' ? 'إدارة الحجوزات' : 'الفرق واللاعبون'}</h1></div><div className="top-date">{new Date().toLocaleDateString('ar-SD', { weekday: 'long', day: 'numeric', month: 'long' })}</div></header>
-      {notice && <div className="notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="إغلاق">×</button></div>}
+  return <div className="visitor-app" dir="rtl">
+    <header className="visitor-header">
+      <button className="visitor-brand" onClick={backHome} aria-label="العودة للرئيسية">
+        <span className="visitor-brand-mark">ث</span>
+        <span><strong>ملعب الثغر</strong><small>شندي</small></span>
+      </button>
+      <button className="header-link" onClick={() => setView('teams')}>الفرق المسجلة</button>
+    </header>
 
-      {tab === 'home' && <div className="page-content">
-        <section className="welcome-panel"><div><span className="welcome-kicker">جاهز للكورة؟</span><h2>احجز زمنك وتعال ألعب.</h2><p>حجوزات الملعب والفرق كلها في مكان واحد.</p><button className="button button-light" onClick={() => setTab('bookings')}>احجز زمنك <span>←</span></button></div><div className="hero-ball">⚽</div><div className="hero-lines" /></section>
-        <section className="stats-grid">
-          <article className="stat-card"><span className="stat-icon green">▣</span><span className="stat-label">حجوزات اليوم</span><strong>{todaysBookings.length.toLocaleString('ar')}</strong><small>حجز مسجل اليوم</small></article>
-          <article className="stat-card"><span className="stat-icon orange">◷</span><span className="stat-label">الأزمنة الفاضية اليوم</span><strong>{(TIMES.length - todaysBookings.length).toLocaleString('ar')}</strong><small>من إجمالي {TIMES.length} مواعيد</small></article>
-          <article className="stat-card"><span className="stat-icon blue">♙</span><span className="stat-label">الفرق الموجودة</span><strong>{teams.length.toLocaleString('ar')}</strong><small>فريق في النظام</small></article>
+    <main className="visitor-main">
+      {notice && <div className="visitor-notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="إغلاق">×</button></div>}
+
+      {view === 'home' && <div className="visitor-home">
+        <section className="visitor-hero">
+          <div className="visitor-hero-copy">
+            <span className="visitor-eyebrow">يا مرحب بيك في ملعب الثغر</span>
+            <h1>جاهز للكورة؟</h1>
+            <p>احجز زمنك وتعال ألعب.</p>
+          </div>
+          <div className="visitor-hero-image" role="img" aria-label="ملعب كرة قدم خماسي" />
         </section>
-        <section className="section-block"><div className="section-heading"><div><span className="eyebrow">نظرة سريعة</span><h3>حجوزات اليوم</h3></div><button className="text-button" onClick={() => setTab('bookings')}>عرض الكل ←</button></div>
-          {todaysBookings.length ? <BookingList bookings={todaysBookings} onCancel={cancelBooking} /> : <div className="empty-state"><span>◷</span><strong>مافي حجوزات اليوم</strong><p>الملعب فاضي. سجّل أول حجز.</p><button className="button button-primary" onClick={() => setTab('bookings')}>حجز جديد</button></div>}
+
+        <section className="journey-choices" aria-label="اختار طريقة الحجز">
+          <article className="journey-card journey-returning">
+            <span className="journey-icon">⚽</span>
+            <div><span className="visitor-eyebrow">فريقك مسجّل</span><h2>عندك فريق ومسجّل معانا؟</h2><p>أختار فريقك واحجز الزمن المناسب.</p></div>
+            <button className="visitor-button primary" onClick={() => openBooking()}>احجز لفريقك <span>←</span></button>
+          </article>
+          <article className="journey-card">
+            <span className="journey-icon">👋</span>
+            <div><span className="visitor-eyebrow">أول مرة تزورنا؟</span><h2>استكشف الفرق</h2><p>شوف الفرق الموجودة أو سجّل فريقك الجديد.</p></div>
+            <button className="visitor-button secondary" onClick={() => setView('teams')}>استكشف الفرق <span>←</span></button>
+          </article>
         </section>
+
+        <div className="visitor-hours"><span>◷</span> مواعيد اللعب <strong>٥ مساءً – ١١ مساءً</strong></div>
       </div>}
 
-      {tab === 'bookings' && <div className="page-content two-column">
-        <section className="panel booking-panel"><div className="section-heading"><div><span className="eyebrow">موعد جديد</span><h3>احجز زمن للملعب</h3></div><span className="panel-symbol">▣</span></div>
-          <form onSubmit={createBooking} className="form-stack">
-            <label>اليوم<input type="date" min={today()} value={date} onChange={e => setDate(e.target.value)} required /></label>
-            <label>الزمن</label><div className="time-grid">{TIMES.map(t => <button type="button" key={t} disabled={occupied.has(t)} className={time === t ? 'time-option selected' : 'time-option'} onClick={() => setTime(t)}>{t}{occupied.has(t) && <small>محجوز</small>}</button>)}</div>
-            <label>الفريق<select value={teamId} onChange={e => setTeamId(e.target.value)}>{teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-            <label>رقم تلفونك (اختياري)<input type="tel" placeholder="مثال: 09XXXXXXXX" value={contact} onChange={e => setContact(e.target.value)} /></label>
-            <div className="booking-summary"><span>ملخص الحجز</span><strong>{formatDate(date)} · {time}</strong><small>{teams.find(t => String(t.id) === teamId)?.name || 'لم يتم اختيار فريق'}</small></div>
-            <button className="button button-primary full-width" disabled={!teams.length || occupied.has(time)}>أكد الحجز <span>←</span></button>
-          </form>
-        </section>
-        <section className="panel"><div className="section-heading"><div><span className="eyebrow">جدول الملعب</span><h3>الأزمنة المتاحة</h3></div></div><label className="date-inline">اختار اليوم<input type="date" min={today()} value={date} onChange={e => setDate(e.target.value)} /></label><div className="availability-list">{TIMES.map(t => <div className="availability-row" key={t}><span className="clock-icon">◷</span><strong>{t}</strong><span className={occupied.has(t) ? 'status-busy' : 'status-free'}>{occupied.has(t) ? 'محجوز' : 'متاح'}</span></div>)}</div><div className="availability-legend"><span className="legend-free" /> متاح <span className="legend-busy" /> محجوز</div></section>
-        <section className="panel full-span"><div className="section-heading"><div><span className="eyebrow">كل المواعيد</span><h3>الحجوزات المسجلة</h3></div><span className="count-pill">{bookings.length} حجز</span></div>{bookings.length ? <BookingList bookings={bookings} onCancel={cancelBooking} /> : <p className="muted">لسه ما في حجوزات مسجلة.</p>}</section>
-      </div>}
+      {view === 'teams' && <section className="visitor-section">
+        <div className="visitor-page-heading"><div><span className="visitor-eyebrow">مجتمع الملعب</span><h1>الفرق المسجلة</h1><p>شوف الفرق الموجودة، ولو داير تسجّل فريقك الباب مفتوح.</p></div><button className="visitor-button primary" onClick={() => { setNotice(''); setView('register'); }}>سجّل فريقك <span>←</span></button></div>
+        {teams.length ? <div className="visitor-team-grid">{teams.map(team => <article className="visitor-team-card" key={team.id}>
+          <div className="visitor-team-avatar">{team.name.slice(0, 1)}</div>
+          <div className="visitor-team-details"><h2>{team.name}</h2><p>الكابتن: {team.captain}</p>{team.phone ? <a href={`tel:${team.phone.replace(/[^+0-9]/g, '')}`} dir="ltr" className="captain-phone">☎ {team.phone}</a> : <small className="team-no-phone">رقم التواصل غير متوفر</small>}
+          {team.players?.length > 0 && <div className="visitor-player-count">{team.players.length} لاعب</div>}</div>
+        </article>)}</div> : <div className="visitor-empty"><span>⚽</span><h2>لسه ما في فرق مسجلة</h2><p>سجّل فريقك وابدأ أول خطوة.</p><button className="visitor-button primary" onClick={() => setView('register')}>سجّل فريقك</button></div>}
+        <button className="back-link" onClick={backHome}>→ الرجوع للرئيسية</button>
+      </section>}
 
-      {tab === 'teams' && <div className="page-content two-column teams-layout">
-        <section className="panel"><div className="section-heading"><div><span className="eyebrow">فريق جديد</span><h3>أضف فريقك</h3></div><span className="panel-symbol">♙</span></div><form className="form-stack" onSubmit={addTeam}><label>اسم الفريق<input value={newTeam.name} onChange={e => setNewTeam({...newTeam, name:e.target.value})} placeholder="مثال: فريق الأصدقاء" required /></label><label>اسم الكابتن<input value={newTeam.captain} onChange={e => setNewTeam({...newTeam, captain:e.target.value})} placeholder="اسم الكابتن" required /></label><label>رقم تلفون الكابتن<input type="tel" inputMode="tel" autoComplete="tel" value={newTeam.phone} onChange={e => setNewTeam({...newTeam, phone:e.target.value})} placeholder="مثال: 09XXXXXXXX أو +249..." minLength={9} maxLength={18} required /></label><small className="field-hint">رقم شغال ونتواصل معاك عليه لتأكيد الحجز.</small><label>أسماء اللاعبين<textarea rows="5" value={newTeam.players} onChange={e => setNewTeam({...newTeam, players:e.target.value})} placeholder="أكتب أسماء اللاعبين، كل اسم في سطر أو افصل بينهم بفاصلة." /></label><small className="field-hint">أضف كل لاعبي الفريق بدون حد لعدد الأسماء.</small><button className="button button-primary full-width">احفظ الفريق</button></form></section>
-        <section className="panel"><div className="section-heading"><div><span className="eyebrow">قائمة الفرق</span><h3>الفرق الموجودة</h3></div><span className="count-pill">{teams.length} فريق</span></div><div className="team-list">{teams.map(team => <article className="team-card" key={team.id}><div className="team-avatar">{team.name.slice(0,1)}</div><div className="team-info"><strong>{team.name}</strong><small>الكابتن: {team.captain}</small>{team.phone && <small dir="ltr" style={{textAlign:'right'}}>تلفون الكابتن: {team.phone}</small>}<div className="player-chips">{team.players.length ? team.players.map((p,i) => <span key={i}>{p}</span>) : <span>لم تتم إضافة اللاعبين بعد</span>}</div></div><button className="delete-button" title="حذف الفريق" onClick={() => { if (window.confirm('متأكد داير تحذف الفريق؟')) setTeams(current => current.filter(t => t.id !== team.id)); }}>×</button></article>)}</div></section>
-      </div>}
-      <footer className="footer"><span>الثغر · إدارة حجوزات الخماسيات</span><span>نسخة أولية — البيانات محفوظة في الجهاز ده بس</span></footer>
+      {view === 'register' && <section className="visitor-form-wrap">
+        <button className="back-link" onClick={() => setView('teams')}>→ الرجوع للفرق</button>
+        <div className="visitor-form-heading"><span className="visitor-eyebrow">فريق جديد</span><h1>سجّل فريقك</h1><p>أدخل بيانات الكابتن والفريق، وبعدها بتحجز زمنك مباشرة.</p></div>
+        <form className="visitor-form" onSubmit={addTeam}>
+          <label>اسم الفريق<input value={newTeam.name} onChange={e => setNewTeam({ ...newTeam, name: e.target.value })} placeholder="مثال: فريق الأصدقاء" required /></label>
+          <label>اسم الكابتن<input value={newTeam.captain} onChange={e => setNewTeam({ ...newTeam, captain: e.target.value })} placeholder="اسم المسؤول / الكابتن" required /></label>
+          <label>رقم تلفون الكابتن<input type="tel" inputMode="tel" autoComplete="tel" value={newTeam.phone} onChange={e => setNewTeam({ ...newTeam, phone: e.target.value })} placeholder="مثال: 09XXXXXXXX أو +249..." minLength={9} maxLength={18} required /><small>رقم شغال عشان نتواصل معاك بخصوص الحجز.</small></label>
+          <label>أسماء اللاعبين <span className="optional-label">اختياري</span><textarea rows="4" value={newTeam.players} onChange={e => setNewTeam({ ...newTeam, players: e.target.value })} placeholder="أكتب الأسماء، كل اسم في سطر أو افصل بينهم بفاصلة." /></label>
+          <button className="visitor-button primary full" type="submit">احفظ الفريق واحجز زمن <span>←</span></button>
+        </form>
+      </section>}
+
+      {view === 'booking' && <section className="visitor-form-wrap booking-flow">
+        <button className="back-link" onClick={backHome}>→ الرجوع للرئيسية</button>
+        <div className="visitor-form-heading"><span className="visitor-eyebrow">حجز جديد</span><h1>احجز زمن لفريقك</h1><p>اختار فريقك واليوم والزمن المناسب.</p></div>
+        {!teams.length ? <div className="visitor-empty"><h2>ما عندك فريق مسجّل لسه</h2><p>سجّل فريقك أول وبعدها كمل الحجز.</p><button className="visitor-button primary" onClick={() => setView('register')}>سجّل فريقك</button></div> : <form className="visitor-form" onSubmit={createBooking}>
+          <label>الفريق<select value={teamId} onChange={e => setTeamId(e.target.value)} required><option value="">اختار فريقك</option>{teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label>
+          <label>اليوم<input type="date" min={today()} value={date} onChange={e => changeDate(e.target.value)} required /></label>
+          <fieldset className="slot-fieldset"><legend>اختار الزمن</legend><div className="visitor-time-grid">{TIMES.map(slot => <button type="button" key={slot} disabled={occupied.has(slot)} className={time === slot ? 'visitor-time selected' : 'visitor-time'} onClick={() => setTime(slot)}><strong>{formatTime(slot)}</strong><small>{occupied.has(slot) ? 'محجوز' : 'متاح'}</small></button>)}</div></fieldset>
+          {selectedTeam && <div className="visitor-booking-summary"><span>ملخص الحجز</span><strong>{selectedTeam.name}</strong><p>{formatDate(date)} · {time ? formatTime(time) : 'ما اخترت زمن'}</p><small>الكابتن: {selectedTeam.captain}{selectedTeam.phone ? ` · ${selectedTeam.phone}` : ''}</small></div>}
+          <button className="visitor-button primary full" type="submit" disabled={!selectedTeam || !time}>راجع وأكد الحجز <span>←</span></button>
+        </form>}
+      </section>}
+
+      {view === 'confirmation' && confirmation && <section className="visitor-confirmation">
+        <div className="confirmation-mark">✓</div><span className="visitor-eyebrow">تم تسجيل الحجز</span><h1>تمام، حجز فريقك اتسجّل.</h1><p>مستنينكم في ملعب الثغر!</p>
+        <div className="confirmation-details"><div><small>الفريق</small><strong>{confirmation.teamName}</strong></div><div><small>اليوم</small><strong>{formatDate(confirmation.date)}</strong></div><div><small>الزمن</small><strong>{formatTime(confirmation.time)}</strong></div></div>
+        <button className="visitor-button primary full" onClick={backHome}>الرجوع للرئيسية</button>
+      </section>}
     </main>
+    <footer className="visitor-footer"><span>ملعب الثغر · شندي</span><span>نسخة أولية — البيانات محفوظة في الجهاز ده بس</span></footer>
   </div>;
-}
-
-function BookingList({ bookings, onCancel }) {
-  return <div className="booking-list">{bookings.map(b => <article className="booking-row" key={b.id}><div className="booking-datebox"><strong>{b.time}</strong><small>{formatDate(b.date)}</small></div><div className="booking-detail"><strong>{b.teamName}</strong><small>{b.contact ? 'للتواصل: ' + b.contact : 'حجز ملعب الخماسيات'}</small></div><span className="booking-status">مؤكد</span><button className="delete-button" title="إلغاء الحجز" onClick={() => onCancel(b.id)}>×</button></article>)}</div>;
 }
