@@ -20,7 +20,7 @@ export default function App() {
   const [time, setTime] = useState('19:00');
   const [teamId, setTeamId] = useState('1');
   const [contact, setContact] = useState('');
-  const [newTeam, setNewTeam] = useState({ name: '', captain: '', players: '' });
+  const [newTeam, setNewTeam] = useState({ name: '', captain: '', phone: '', players: '' });
 
   useEffect(() => localStorage.setItem('thaghr-bookings', JSON.stringify(bookings)), [bookings]);
   useEffect(() => localStorage.setItem('thaghr-teams', JSON.stringify(teams)), [teams]);
@@ -41,9 +41,11 @@ export default function App() {
   function addTeam(e) {
     e.preventDefault();
     const players = newTeam.players.split(/[،,\n]/).map(x => x.trim()).filter(Boolean);
-    if (!newTeam.name.trim() || !newTeam.captain.trim()) return setNotice('أكتب اسم الفريق واسم الكابتن.');
-    setTeams(current => [...current, { id: Date.now(), name: newTeam.name.trim(), captain: newTeam.captain.trim(), players }]);
-    setNewTeam({ name: '', captain: '', players: '' });
+    if (!newTeam.name.trim() || !newTeam.captain.trim() || !newTeam.phone.trim()) return setNotice('أكتب اسم الفريق واسم الكابتن ورقم تلفونه.');
+    const phone = newTeam.phone.trim();
+    if (!/^[+0-9()\\s-]{9,18}$/.test(phone)) return setNotice('راجع رقم تلفون الكابتن وأكتبه بصورة صحيحة.');
+    setTeams(current => [...current, { id: Date.now(), name: newTeam.name.trim(), captain: newTeam.captain.trim(), phone, players }]);
+    setNewTeam({ name: '', captain: '', phone: '', players: '' });
     setNotice('تمام، الفريق اتضاف.');
   }
 
@@ -98,8 +100,8 @@ export default function App() {
       </div>}
 
       {tab === 'teams' && <div className="page-content two-column teams-layout">
-        <section className="panel"><div className="section-heading"><div><span className="eyebrow">فريق جديد</span><h3>أضف فريقك</h3></div><span className="panel-symbol">♙</span></div><form className="form-stack" onSubmit={addTeam}><label>اسم الفريق<input value={newTeam.name} onChange={e => setNewTeam({...newTeam, name:e.target.value})} placeholder="مثال: فريق الأصدقاء" required /></label><label>اسم الكابتن<input value={newTeam.captain} onChange={e => setNewTeam({...newTeam, captain:e.target.value})} placeholder="اسم الكابتن" required /></label><label>أسماء اللاعبين<textarea rows="5" value={newTeam.players} onChange={e => setNewTeam({...newTeam, players:e.target.value})} placeholder="أكتب أسماء اللاعبين، كل اسم في سطر أو افصل بينهم بفاصلة." /></label><small className="field-hint">أضف كل لاعبي الفريق بدون حد لعدد الأسماء.</small><button className="button button-primary full-width">احفظ الفريق</button></form></section>
-        <section className="panel"><div className="section-heading"><div><span className="eyebrow">قائمة الفرق</span><h3>الفرق الموجودة</h3></div><span className="count-pill">{teams.length} فريق</span></div><div className="team-list">{teams.map(team => <article className="team-card" key={team.id}><div className="team-avatar">{team.name.slice(0,1)}</div><div className="team-info"><strong>{team.name}</strong><small>الكابتن: {team.captain}</small><div className="player-chips">{team.players.length ? team.players.map((p,i) => <span key={i}>{p}</span>) : <span>لم تتم إضافة اللاعبين بعد</span>}</div></div><button className="delete-button" title="حذف الفريق" onClick={() => { if (window.confirm('متأكد داير تحذف الفريق؟')) setTeams(current => current.filter(t => t.id !== team.id)); }}>×</button></article>)}</div></section>
+        <section className="panel"><div className="section-heading"><div><span className="eyebrow">فريق جديد</span><h3>أضف فريقك</h3></div><span className="panel-symbol">♙</span></div><form className="form-stack" onSubmit={addTeam}><label>اسم الفريق<input value={newTeam.name} onChange={e => setNewTeam({...newTeam, name:e.target.value})} placeholder="مثال: فريق الأصدقاء" required /></label><label>اسم الكابتن<input value={newTeam.captain} onChange={e => setNewTeam({...newTeam, captain:e.target.value})} placeholder="اسم الكابتن" required /></label><label>رقم تلفون الكابتن<input type="tel" inputMode="tel" autoComplete="tel" value={newTeam.phone} onChange={e => setNewTeam({...newTeam, phone:e.target.value})} placeholder="مثال: 09XXXXXXXX أو +249..." minLength={9} maxLength={18} required /></label><small className="field-hint">رقم شغال ونتواصل معاك عليه لتأكيد الحجز.</small><label>أسماء اللاعبين<textarea rows="5" value={newTeam.players} onChange={e => setNewTeam({...newTeam, players:e.target.value})} placeholder="أكتب أسماء اللاعبين، كل اسم في سطر أو افصل بينهم بفاصلة." /></label><small className="field-hint">أضف كل لاعبي الفريق بدون حد لعدد الأسماء.</small><button className="button button-primary full-width">احفظ الفريق</button></form></section>
+        <section className="panel"><div className="section-heading"><div><span className="eyebrow">قائمة الفرق</span><h3>الفرق الموجودة</h3></div><span className="count-pill">{teams.length} فريق</span></div><div className="team-list">{teams.map(team => <article className="team-card" key={team.id}><div className="team-avatar">{team.name.slice(0,1)}</div><div className="team-info"><strong>{team.name}</strong><small>الكابتن: {team.captain}</small>{team.phone && <small dir="ltr" style={{textAlign:'right'}}>تلفون الكابتن: {team.phone}</small>}<div className="player-chips">{team.players.length ? team.players.map((p,i) => <span key={i}>{p}</span>) : <span>لم تتم إضافة اللاعبين بعد</span>}</div></div><button className="delete-button" title="حذف الفريق" onClick={() => { if (window.confirm('متأكد داير تحذف الفريق؟')) setTeams(current => current.filter(t => t.id !== team.id)); }}>×</button></article>)}</div></section>
       </div>}
       <footer className="footer"><span>الثغر · إدارة حجوزات الخماسيات</span><span>نسخة أولية — البيانات محفوظة في الجهاز ده بس</span></footer>
     </main>
