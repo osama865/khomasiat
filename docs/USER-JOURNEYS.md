@@ -180,17 +180,24 @@ Use wording consistently and avoid switching between multiple labels for the sam
 | Available slot | «متاح» |
 | Booking success | «تمام، حجز فريقك اتسجّل.» |
 
-## 7. Important current technical limitation
+## 7. Shared database and current technical boundaries
 
-The current MVP stores teams and bookings in browser `localStorage`. This means:
-- Data is stored only in the current browser/device.
-- A team registered on one device will not automatically appear on another visitor's device.
-- Bookings are not yet shared or synchronized between users.
-- Availability shown on separate devices cannot be trusted as a shared live schedule.
+The visitor journeys are now connected to a shared Supabase Postgres database.
 
-Therefore, the two journeys above define the intended user experience, but the current local-storage implementation is only a single-device prototype. A real public booking service requires shared server-side storage and server-side availability checks before confirming a booking.
+- Teams are stored in the `teams` table and are visible across devices.
+- Bookings are stored in the `bookings` table and are visible across devices.
+- Availability is loaded from the database for the selected date.
+- Supabase Realtime notifies connected pages when booking rows change.
+- A database unique index prevents more than one confirmed booking for the same date and time, including simultaneous booking attempts.
+- Public visitors can register teams and create bookings, but cannot update or delete existing records.
+- Public booking reads expose only the date and time columns; contact phone numbers and internal booking identifiers are not exposed through the public Data API.
+- Captain phone numbers remain visible on public team cards, matching the current team-discovery experience.
+
+The website uses a Supabase publishable key. Row Level Security and explicit table/column grants are enabled; a service-role or secret key must never be placed in browser code.
 
 The captain phone number is collected for contact purposes, but basic format validation does not verify that the person owns or controls the number. SMS/OTP verification is not currently included.
+
+A private management workflow for cancellations, edits, and administrative oversight is not yet implemented. Public users cannot cancel or edit bookings themselves.
 
 ## 8. Acceptance checklist
 
@@ -223,4 +230,6 @@ The captain phone number is collected for contact purposes, but basic format val
 
 ## 9. Implementation guidance
 
-Use this document as the reference when changing the homepage, team registration, booking form, and confirmation states. Keep the implementation aligned with the existing React + Vite structure and current visual direction. Do not introduce a new backend, authentication, SMS verification, payment flow, or other major infrastructure as part of the UI journey work unless separately agreed.
+Use this document as the reference when changing the homepage, team registration, booking form, and confirmation states. Keep the implementation aligned with the existing React + Vite structure and current visual direction.
+
+Supabase is the shared backend for teams and bookings. Keep public visitor journeys free of sign-in requirements. Any future private management interface must use a separate authenticated access model and narrowly scoped permissions. SMS verification, payments, and automated notifications remain separate future features.
