@@ -1,0 +1,90 @@
+# Supabase Backend — Khomasiat
+
+**Project:** ملعب الثغر — شندي  
+**Supabase project:** `khomasiat`  
+**Project reference:** `znjncsyjinmatvqlxrxa`  
+**Region:** `ap-south-1` (Mumbai)  
+**Status:** Database created and connected in application code
+
+## 1. Purpose
+
+Supabase provides shared storage for registered teams and public bookings. It replaces browser-only `localStorage` so visitors using different devices see the same teams and availability.
+
+## 2. Application configuration
+
+The React + Vite application reads these variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+The URL is:
+
+`https://znjncsyjinmatvqlxrxa.supabase.co`
+
+Copy `.env.example` to `.env.local` for local development and add the project publishable key. Do not commit `.env.local`.
+
+For Cloudflare Pages, add both variables under the project's environment variables for the production deployment, then trigger a new deployment. Add them to Preview only if preview deployments should use the same database.
+
+Never place a Supabase secret or service-role key in frontend environment variables or browser code.
+
+## 3. Database tables
+
+### `teams`
+
+| Column | Purpose |
+|---|---|
+| `id` | UUID primary key |
+| `name` | Team name |
+| `captain` | Captain's name |
+| `phone` | Captain's contact number |
+| `players` | Optional player names |
+| `created_at` | Registration timestamp |
+
+### `bookings`
+
+| Column | Purpose |
+|---|---|
+| `id` | UUID primary key |
+| `team_id` | Reference to the registered team |
+| `booking_date` | Playing date |
+| `time_slot` | One of 17:00–23:00 |
+| `contact_phone` | Optional booking contact |
+| `status` | `confirmed` or `cancelled` |
+| `created_at` | Booking timestamp |
+
+A partial unique index on `(booking_date, time_slot)` for confirmed bookings prevents double-booking at the database level.
+
+## 4. Public access and security
+
+- Row Level Security is enabled on both tables.
+- Anonymous visitors can read registered teams and register a team.
+- Anonymous visitors can read only the booking date/time columns needed to display availability.
+- Anonymous visitors can create bookings but cannot update or delete teams or bookings.
+- Booking contact numbers and booking IDs are not granted to the public Data API.
+- Team captain phone numbers are publicly visible on team cards, as required by the current discovery journey.
+- Realtime is enabled for booking changes so open pages can refresh availability.
+
+This is a public booking MVP, not an authenticated administration system. Add a separate authenticated management workflow before enabling cancellation, editing, or staff-only operations.
+
+## 5. Local development
+
+1. Copy `.env.example` to `.env.local`.
+2. Set the Supabase URL and publishable key.
+3. Install dependencies with `npm install`.
+4. Start the Vite development server with `npm run dev`.
+
+## 6. Deployment checklist
+
+- [ ] Add `VITE_SUPABASE_URL` to Cloudflare Pages.
+- [ ] Add `VITE_SUPABASE_PUBLISHABLE_KEY` to Cloudflare Pages.
+- [ ] Redeploy the Pages project.
+- [ ] Verify teams load from a second device.
+- [ ] Register a test team and confirm it appears on another device.
+- [ ] Create a test booking and confirm the slot becomes unavailable elsewhere.
+- [ ] Attempt a simultaneous duplicate booking and confirm only one succeeds.
+- [ ] Confirm the captain phone is displayed as intended.
+- [ ] Build and test the site on desktop and mobile.
+
+## 7. Schema source
+
+The current schema snapshot is maintained in `supabase/schema.sql`. The live database was provisioned through the connected Supabase project tools. Keep this schema snapshot aligned with any future database changes.
