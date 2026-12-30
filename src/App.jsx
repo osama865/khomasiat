@@ -30,8 +30,8 @@ export default function App() {
  function saveTeam(e){
   e.preventDefault();const name=newTeam.name.trim(),captain=newTeam.captain.trim(),phone=newTeam.phone.trim();
   if(!name||!captain||!phone)return setNotice('أكتب اسم الفريق واسم الكابتن ورقم تلفونه.');
-  if(!/^[+0-9()\\s-]{9,18}$/.test(phone))return setNotice('راجع رقم تلفون الكابتن وأكتبه بصورة صحيحة.');
-  const players=newTeam.players.split(/[،,\\n]/).map(x=>x.trim()).filter(Boolean);
+  if(!/^[+0-9()\s-]{9,18}$/.test(phone))return setNotice('راجع رقم تلفون الكابتن وأكتبه بصورة صحيحة.');
+  const players=newTeam.players.split(/[،,\n]/).map(x=>x.trim()).filter(Boolean);
   const team={id:Date.now(),name,captain,phone,players};setTeams(v=>[...v,team]);setTeamId(String(team.id));
   setNewTeam({name:'',captain:'',phone:'',players:''});setDate(today());setTime('');setNotice('تمام، الفريق اتضاف. اختار الزمن المناسب.');setPage('booking');
  }
