@@ -51,6 +51,9 @@ create policy "Public can create bookings"
     and time_slot in ('17:00','18:00','19:00','20:00','21:00','22:00','23:00')
   );
 
+revoke all privileges on table public.teams from public, anon, authenticated;
+revoke all privileges on table public.bookings from public, anon, authenticated;
+
 grant usage on schema public to anon, authenticated;
 grant select, insert on public.teams to anon, authenticated;
 grant select (booking_date, time_slot) on public.bookings to anon, authenticated;
