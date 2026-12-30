@@ -76,8 +76,8 @@ export default function App() {
     setTeams(current => [...current, team]);
     setNewTeam({ name: '', captain: '', phone: '', players: '' });
     setTeamId(String(team.id));
-    setNotice('تمام، الفريق اتضاف. اختار الزمن المناسب.');
     openBooking(team.id);
+    setNotice('تمام، الفريق اتضاف. اختار الزمن المناسب.');
   }
 
   function createBooking(e) {
