@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 const TIMES = ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -40,7 +40,7 @@ export default function App() {
 
   function addTeam(e) {
     e.preventDefault();
-    const players = newTeam.players.split(/[،,\n]/).map(x => x.trim()).filter(Boolean);
+    const players = newTeam.players.split(/[،,\\n]/).map(x => x.trim()).filter(Boolean);
     if (!newTeam.name.trim() || !newTeam.captain.trim()) return setNotice('أدخل اسم الفريق واسم المسؤول عنه.');
     if (players.length > 10) return setNotice('الحد الأقصى 10 لاعبين للفريق.');
     setTeams(current => [...current, { id: Date.now(), name: newTeam.name.trim(), captain: newTeam.captain.trim(), players }]);
