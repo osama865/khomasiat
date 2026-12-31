@@ -113,7 +113,7 @@ export default function App() {
  function home(){setNotice('');setPage('home');}
 
  return <div className="public-app" dir="rtl">
-  <header className="public-header"><button className="public-brand" onClick={home} aria-label="الرئيسية"><span className="brand-mark" aria-hidden="true">⚽</span><span><strong>ملعب الثغر</strong><small>ديم عرب</small></span></button><button className="header-link" onClick={()=>setPage('teams')}>الفرق الموجودة</button></header>
+  <header className="public-header"><button className="public-brand" onClick={home} aria-label="الرئيسية"><span className="brand-mark" aria-hidden="true">⚽</span><span><strong>حجز خماسيات</strong></span></button><button className="header-link" onClick={()=>setPage('teams')}>الفرق الموجودة</button></header>
   <main className="public-main">
    {(notice||dataError)&&<div className="notice" role="status"><span>{notice||dataError}</span><button onClick={()=>{setNotice('');setDataError('');}} aria-label="إغلاق">×</button></div>}
    {page==='home'&&<div className="public-page">
@@ -132,6 +132,6 @@ export default function App() {
     <button className="button button-primary full-width" type="submit" disabled={!selectedTeam||!time||!available.length||loadingSlots}>أكد الحجز <span>←</span></button><p className="form-footnote">الفرق والحجوزات محفوظة في قاعدة بيانات مشتركة، والأزمنة المحجوزة بتتحدّث تلقائياً.</p></form>}</div>}
    {page==='confirmation'&&confirmed&&<div className="public-page narrow-page confirmation-page"><div className="confirmation-mark">✓</div><span className="eyebrow">تم تسجيل الحجز</span><h1>تمام، حجز فريقك اتسجّل.</h1><p>مستنينكم في ملعب الثغر. دي تفاصيل حجزكم:</p><div className="panel confirmation-details"><div><small>الفريق</small><strong>{confirmed.teamName}</strong></div><div><small>اليوم</small><strong>{formatDate(confirmed.date)}</strong></div><div><small>الزمن</small><strong dir="ltr">{confirmed.time}</strong></div></div><button className="button button-primary full-width" onClick={home}>العودة للرئيسية</button><button className="text-button" onClick={()=>openBooking(confirmed.teamId)}>احجز زمن تاني لنفس الفريق</button></div>}
   </main>
-  <footer className="public-footer"><span>ملعب الثغر · ديم عرب</span><span>الفرق والحجوزات محفوظة في قاعدة بيانات مشتركة</span></footer>
+  <footer className="public-footer"><span>حجز خماسيات</span><span>الفرق والحجوزات محفوظة في قاعدة بيانات مشتركة</span></footer>
  </div>;
 }
