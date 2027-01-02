@@ -59,7 +59,8 @@ create policy "Public can create bookings"
 revoke all privileges on table public.teams from public, anon, authenticated;
 revoke all privileges on table public.bookings from public, anon, authenticated;
 grant usage on schema public to anon, authenticated;
-grant select, insert on public.teams to anon, authenticated;
+grant insert on public.teams to anon, authenticated;
+grant select (id, name, captain, created_at, visibility, join_status) on public.teams to anon, authenticated;
 grant select (booking_date, time_slot) on public.bookings to anon, authenticated;
 grant insert (team_id, booking_date, time_slot, contact_phone) on public.bookings to anon, authenticated;
 
