@@ -2,7 +2,7 @@
 
 **Project:** حجز خماسيات  
 **Document type:** Product / functional requirements  
-**Status:** Initial working specification — requirements documented; implementation not started
+**Status:** Stages 1–2 implemented on the current feature branch; Stages 3–4 remain future work
 
 ## 1. Purpose
 
@@ -29,7 +29,9 @@ There are no conventional username/password credentials in this proposed model. 
 
 ### Browser fingerprinting and account recognition
 
-Browser fingerprinting is the chosen approach for recognising returning users and associating them with their lightweight accounts. The initial product scope will use browser fingerprinting without adding conventional login credentials or a separate verification step.
+Browser fingerprinting remains a client-side recognition hint, not an authorization credential. For database-backed membership requests, the app creates a Supabase anonymous Auth session automatically, without asking for an email, password, OTP, or additional form step. Request ownership is enforced with the authenticated user ID (`auth.uid()`) and Row Level Security.
+
+Anonymous Auth must be enabled in Supabase Auth provider settings. An anonymous session persists in the same browser, but it cannot be recovered after browser data is cleared or on another device. Cross-device account recovery would require a future account-linking or phone-verification decision.
 
 Existing teams still need an initial assignment process so their current captains are associated with the correct accounts.
 
@@ -231,7 +233,7 @@ A phone number is personal contact information.
 - Notification content should not reveal private team information to unauthorised users.
 - Account and membership data should be protected with narrowly scoped database policies.
 
-The current website displays captain phone numbers on public team cards. Account introduction is an opportunity to review whether that should remain public, be optional, or be visible only in specific contexts. This needs a product decision before implementation.
+The earlier public MVP displayed captain phone numbers on team cards. Stage 1 discovery now hides captain phone numbers and player-name arrays from public Data API reads and displays only the team name, captain name, and membership availability. The phone remains stored for operational contact, but public visibility is not enabled.
 
 ## 12. User avatars
 
@@ -291,9 +293,11 @@ The following points are intentionally unresolved; they should be agreed before 
 
 ## 15. Delivery boundary
 
-This document records the intended product behaviour and the unresolved decisions. It does not authorise or describe a completed implementation.
+This document records the intended product behaviour and the unresolved decisions. The staged delivery sequence and acceptance criteria are tracked in [Team Discovery, Membership & Notifications — Delivery Roadmap](TEAM-DISCOVERY-AND-MEMBERSHIP-ROADMAP.md).
 
-No account system, team privacy controls, team search, join-request workflow, or notification system has been implemented by this document. The existing booking system remains the current working product until these requirements are reviewed and implementation is separately started.
+Stage 1 (public team discovery, team-name search, public/private visibility filtering, and open/locked membership status display) is implemented on the current feature branch. It has not been merged to the production branch or deployed as part of this work.
+
+Stages 2–4 (player join requests, captain management, and in-app notifications) remain future work. Persistent account identity, verified captain ownership, and the complete membership system are not yet implemented. The existing booking flow remains in place and must be preserved.
 
 ## 16. Acceptance checklist
 

@@ -1,6 +1,6 @@
 # User Journeys & UX Requirements
 
-**Project:** ملعب الثغر — شندي  
+**Project:** حجز خماسيات  
 **Document type:** Product / UX requirements  
 **Status:** Working specification for implementation
 
@@ -45,24 +45,25 @@ The homepage is the main decision point. It should introduce the venue briefly a
 - This leads to the teams discovery / registration area.
 
 Suggested landing-page content:
-- Venue name: «ملعب الثغر • شندي»
+- Brand name: «حجز خماسيات»
 - Main heading: «جاهز للكورة؟»
-- Supporting line: «احجز زمنك وتعال ألعب في ملعب الثغر.»
+- Supporting line: «احجز زمنك وتعال ألعب.»
 - A concise indication of the playing hours, where accurate.
 
 Do not overload the landing page with administrative statistics or secondary information. The two actions should be visually prominent.
 
-### Step A2 — Explore existing teams
+### Step A2 — Discover existing teams
 
-Show a simple list of registered teams.
+Show a simple, searchable list of **public** teams.
 
-Each team entry should show, where available:
+Each team card should show only the information needed for discovery:
 - Team name.
 - Captain name.
-- Captain phone number.
-- Player names, without making the card excessively long.
+- Membership availability: open or currently closed.
 
-A visitor interested in joining a team can use the captain's contact number to contact them. Do not imply that the website has an in-app team-joining or messaging feature unless one is implemented.
+Provide a search field that filters by team name as the visitor types. Search results must never include private teams. Do not expose captain phone numbers or individual player names on discovery cards.
+
+A player can request to join a team that is open. If the player has not entered their name and phone yet, the profile step opens first and the request continues after the profile is saved. The player can see their own request status (pending, accepted, or declined) under «طلبات الانضمام». A declined request can be submitted again. Captain review and the ability to change team availability are handled in the later captain-management stage.
 
 Provide a clear action to register a new team, such as «سجّل فريقك».
 
@@ -72,7 +73,8 @@ Keep team registration straightforward. Collect:
 - Team name.
 - Captain name.
 - Captain phone number (required).
-- Player names (optional; allow any number of names).
+- Player names (optional; each player has a separate input, with add and remove controls and no fixed limit).
+- A «الكابتن أنا» checkbox. When selected, automatically fill the captain name and phone from the visitor's saved profile; the fields remain editable.
 
 The captain's phone number is required so the venue can contact the responsible person about the team and its booking. Validate the format at a basic level and display a helpful error if it is invalid.
 
@@ -116,7 +118,7 @@ Show registered teams in a simple selector or list.
 - When the date changes, update the availability display for that date.
 - If the previously selected time is unavailable on the newly selected date, select a valid available time or ask the visitor to choose another.
 
-The current prototype time slots are 17:00 through 23:00. Treat these as configurable product data rather than wording that should be duplicated throughout the interface.
+The current playing hours are 05:00 through 23:00, with hourly slots. Treat these as configurable product data rather than wording that should be duplicated throughout the interface.
 
 ### Step B4 — Review and confirm
 
@@ -191,7 +193,7 @@ The visitor journeys are now connected to a shared Supabase Postgres database.
 - A database unique index prevents more than one confirmed booking for the same date and time, including simultaneous booking attempts.
 - Public visitors can register teams and create bookings, but cannot update or delete existing records.
 - Public booking reads expose only the date and time columns; contact phone numbers and internal booking identifiers are not exposed through the public Data API.
-- Captain phone numbers remain visible on public team cards, matching the current team-discovery experience.
+- Captain phone numbers and player-name arrays are not publicly readable through the Data API; public discovery cards show only team name, captain name, and membership availability.
 
 The website uses a Supabase publishable key. Row Level Security and explicit table/column grants are enabled; a service-role or secret key must never be placed in browser code.
 
@@ -206,7 +208,9 @@ A private management workflow for cancellations, edits, and administrative overs
 - [ ] New visitor can view the registered teams.
 - [ ] New visitor can open team registration.
 - [ ] Team registration requires team name, captain name, and captain phone number.
-- [ ] Player names are optional and not limited to ten.
+- [ ] Player names are optional, each in its own input, with simple add/remove controls and no fixed limit.
+- [ ] «الكابتن أنا» fills the captain name and phone from the saved visitor profile.
+- [ ] The captain name and phone can still be edited after autofill.
 - [ ] Invalid phone-number input produces a clear message.
 - [ ] Successful registration offers an immediate route to booking.
 - [ ] Newly registered team is already selected in the booking flow.
@@ -232,4 +236,4 @@ A private management workflow for cancellations, edits, and administrative overs
 
 Use this document as the reference when changing the homepage, team registration, booking form, and confirmation states. Keep the implementation aligned with the existing React + Vite structure and current visual direction.
 
-Supabase is the shared backend for teams and bookings. Keep public visitor journeys free of sign-in requirements. Any future private management interface must use a separate authenticated access model and narrowly scoped permissions. SMS verification, payments, and automated notifications remain separate future features.
+A shared backend stores teams and bookings. Keep public visitor journeys free of sign-in requirements. Any future private management interface must use a separate authenticated access model and narrowly scoped permissions. SMS verification, payments, and automated notifications remain separate future features.
