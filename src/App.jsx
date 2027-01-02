@@ -24,6 +24,7 @@ export default function App() {
  const [loginStep,setLoginStep]=useState('details');
  const [loginError,setLoginError]=useState('');
  const [teams,setTeams]=useState([]);
+ const [teamSearch,setTeamSearch]=useState('');
  const [bookings,setBookings]=useState([]);
  const [notice,setNotice]=useState('');
  const [date,setDate]=useState(today());
@@ -40,7 +41,7 @@ export default function App() {
  useEffect(()=>{
   if(!supabase){setLoadingTeams(false);setDataError('الخدمة غير متاحة حالياً. حاول تحدّث الصفحة بعد شوية.');return;}
   let active=true;
-  supabase.from('teams').select('id,name,captain,phone,players').order('created_at',{ascending:true})
+  supabase.from('teams').select('id,name,captain,phone,players,visibility,join_status').eq('visibility','public').order('created_at',{ascending:true})
    .then(({data,error})=>{
     if(!active)return;
     if(error){setDataError('ما قدرنا نحمّل الفرق. حاول تحدّث الصفحة.');console.error(error);}
@@ -80,6 +81,10 @@ export default function App() {
  const occupied=useMemo(()=>new Set(bookings.map(b=>b.time_slot)),[bookings]);
  const available=useMemo(()=>TIMES.filter(t=>!occupied.has(t)),[occupied]);
  const selectedTeam=teams.find(t=>String(t.id)===String(teamId));
+ const discoverableTeams=useMemo(()=>{
+  const query=teamSearch.trim().toLocaleLowerCase();
+  return teams.filter(t=>t.visibility==='public'&&(!query||t.name.toLocaleLowerCase().includes(query)));
+ },[teams,teamSearch]);
 
  useEffect(()=>{if(!available.includes(time))setTime(available[0]||'');},[available,time]);
 
@@ -92,7 +97,7 @@ export default function App() {
   const name=newTeam.name.trim(),captain=newTeam.captain.trim(),phone=newTeam.phone.trim();
   if(!name||!captain||!phone)return setNotice('أكتب اسم الفريق واسم الكابتن ورقم تلفونه.');
   if(!/^[+0-9()\s-]{9,18}$/.test(phone))return setNotice('راجع رقم تلفون الكابتن وأكتبه بصورة صحيحة.');
-  const players=newTeam.players.split(/[،,\n]/).map(x=>x.trim()).filter(Boolean);
+  const players=newTeam.players.map(x=>x.trim()).filter(Boolean);
   setNotice('');
   const {data,error}=await supabase.from('teams').insert({name,captain,phone,players}).select('id,name,captain,phone,players').single();
   if(error){console.error(error);setNotice('ما قدرنا نسجّل الفريق. راجع البيانات وحاول تاني.');return;}
@@ -152,7 +157,7 @@ export default function App() {
     <article className="journey-card"><span className="journey-icon">＋</span><div><h2>أول مرة تزورنا؟</h2><p>شوف الفرق الموجودة أو سجّل فريقك الجديد.</p></div><button className="button button-outline" onClick={()=>setPage('teams')}>استكشف الفرق <span>←</span></button></article></section>
     <p className="hours-note">مواعيد اللعب: من ٥ صباحاً إلى ١١ مساءً</p></div>}
    {page==='teams'&&<div className="public-page narrow-page"><button className="back-link" onClick={home}>→ الرئيسية</button><div className="page-intro"><span className="eyebrow">أهلاً بيك في خماسيات</span><h1>الفرق الموجودة</h1><p>شوف الفرق المسجّلة، ولو داير تكوّن فريقك سجّله هنا.</p></div>
-    {loadingTeams?<GoalLoader label="جاري تحميل الفرق..." />:teams.length?<div className="public-team-list">{teams.map(t=><article className="public-team-card" key={t.id}><div className="team-avatar">{t.name.slice(0,1)}</div><div className="team-info"><strong>{t.name}</strong><small>الكابتن: {t.captain}</small>{t.phone&&<a className="captain-phone" href={'tel:'+t.phone} dir="ltr">{t.phone}</a>}<div className="player-chips">{t.players?.length?t.players.map((p,i)=><span key={i}>{p}</span>):<span>لم تتم إضافة اللاعبين بعد</span>}</div></div></article>)}</div>:<div className="empty-state"><strong>لسه ما في فرق مسجّلة</strong><p>كون فريقك وسجّله عشان تبدأ.</p></div>}
+    {loadingTeams?<GoalLoader label="جاري تحميل الفرق..." />:teams.length?<><div className="team-discovery-tools"><label className="team-search-label"><span>ابحث باسم الفريق</span><input type="search" value={teamSearch} onChange={e=>setTeamSearch(e.target.value)} placeholder="أكتب اسم الفريق..." aria-label="ابحث عن فريق بالاسم"/></label></div>{discoverableTeams.length?<div className="public-team-list">{discoverableTeams.map(t=><article className="public-team-card" key={t.id}><div className="team-avatar">{t.name.slice(0,1)}</div><div className="team-info"><strong>{t.name}</strong><small>الكابتن: {t.captain}</small><span className={t.join_status==='open'?'membership-status is-open':'membership-status is-locked'}>{t.join_status==='open'?'مفتوح للانضمام':'مغلق حالياً'}</span></div></article>)}</div>:<div className="empty-state search-empty"><strong>ما لقينا فريق بالاسم ده</strong><p>جرّب اسم تاني أو امسح البحث.</p><button type="button" className="text-button" onClick={()=>setTeamSearch('')}>مسح البحث</button></div>}</>:<div className="empty-state"><strong>لسه ما في فرق مسجّلة</strong><p>كون فريقك وسجّله عشان تبدأ.</p></div>}
     <div className="page-action"><button className="button button-primary full-width" onClick={()=>{setNotice('');setPage('register');}}>سجّل فريقك</button><button className="text-button" onClick={()=>openBooking()}>عندك فريق مسجّل؟ احجز مباشرة</button></div></div>}
    {page==='register'&&<div className="public-page narrow-page"><button className="back-link" onClick={()=>setPage('teams')}>→ الفرق الموجودة</button><div className="page-intro"><span className="eyebrow">فريق جديد</span><h1>سجّل فريقك</h1><p>أدخل بيانات الفريق والكابتن، وبعدها تقدر تحجز الزمن المناسب مباشرة.</p></div>
     <form className="panel public-form" onSubmit={saveTeam}><label>اسم الفريق<input value={newTeam.name} onChange={e=>setNewTeam({...newTeam,name:e.target.value})} placeholder="مثال: فريق الأصدقاء" required/></label><div className="captain-field-group"><label>اسم الكابتن<input value={newTeam.captain} onChange={e=>setNewTeam({...newTeam,captain:e.target.value})} placeholder="اسم الكابتن" required/></label><label>رقم تلفون الكابتن<input type="tel" inputMode="tel" autoComplete="tel" value={newTeam.phone} onChange={e=>setNewTeam({...newTeam,phone:e.target.value})} placeholder="مثال: 09XXXXXXXX أو +249..." minLength={9} maxLength={18} required/></label><label className="captain-self-check"><input type="checkbox" checked={captainIsMe} onChange={e=>{const checked=e.target.checked;setCaptainIsMe(checked);setNewTeam(current=>({...current,captain:checked?(profile?.name||''):'',phone:checked?(profile?.phone||''):''}));}}/><span>الكابتن أنا</span></label></div><small className="field-hint">رقم شغال عشان نتواصل مع الكابتن بخصوص الحجز.</small><div className="player-fields"><div className="player-fields-heading"><span>أسماء اللاعبين <small className="optional-label">اختياري</small></span><small className="field-hint">أضف اسم كل لاعب في خانة منفصلة.</small></div>{newTeam.players.map((player,index)=><div className="player-name-row" key={index}><input aria-label={`اسم اللاعب ${index+1}`} value={player} onChange={e=>setNewTeam(current=>({...current,players:current.players.map((name,i)=>i===index?e.target.value:name)}))} placeholder={`اسم اللاعب ${index+1}`}/>{newTeam.players.length>1&&<button type="button" className="remove-player-button" onClick={()=>setNewTeam(current=>({...current,players:current.players.filter((_,i)=>i!==index)}))} aria-label="حذف اسم اللاعب">×</button>}</div>)}<button type="button" className="add-player-button" onClick={()=>setNewTeam(current=>({...current,players:[...current.players,'']}))}>＋ أضف لاعباً آخر</button></div><button className="button button-primary full-width" type="submit">احفظ الفريق وواصل للحجز <span>←</span></button></form></div>}
