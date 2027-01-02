@@ -2,7 +2,7 @@
 
 **Project:** حجز خماسيات  
 **Document type:** Product / functional requirements  
-**Status:** Working specification — Stage 1 Team Discovery implemented in the current feature branch; Stages 2–4 remain future work
+**Status:** Stages 1–2 implemented on the current feature branch; Stages 3–4 remain future work
 
 ## 1. Purpose
 
@@ -29,7 +29,9 @@ There are no conventional username/password credentials in this proposed model. 
 
 ### Browser fingerprinting and account recognition
 
-Browser fingerprinting is the chosen approach for recognising returning users and associating them with their lightweight accounts. The initial product scope will use browser fingerprinting without adding conventional login credentials or a separate verification step.
+Browser fingerprinting remains a client-side recognition hint, not an authorization credential. For database-backed membership requests, the app creates a Supabase anonymous Auth session automatically, without asking for an email, password, OTP, or additional form step. Request ownership is enforced with the authenticated user ID (`auth.uid()`) and Row Level Security.
+
+Anonymous Auth must be enabled in Supabase Auth provider settings. An anonymous session persists in the same browser, but it cannot be recovered after browser data is cleared or on another device. Cross-device account recovery would require a future account-linking or phone-verification decision.
 
 Existing teams still need an initial assignment process so their current captains are associated with the correct accounts.
 
