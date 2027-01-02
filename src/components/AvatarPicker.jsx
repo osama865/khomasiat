@@ -32,7 +32,7 @@ function AvatarArt({ avatar }) {
   const skin = SKIN[avatar.tone] || SKIN.deep;
   const hair = '#211b1a';
   const id = avatar.id;
-  return <svg viewBox="0 0 112 128" role="img" aria-label={avatar.label}>
+  return <svg viewBox="0 0 112 128" role="img" aria-label="Player avatar">
     <defs>
       <linearGradient id={`skin-${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={skin.highlight}/><stop offset=".38" stopColor={skin.light}/><stop offset=".76" stopColor={skin.mid}/><stop offset="1" stopColor={skin.shade}/></linearGradient>
       <linearGradient id={`shirt-${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={avatar.shirt}/><stop offset="1" stopColor="#101820"/></linearGradient>
@@ -68,9 +68,8 @@ export default function AvatarPicker({ value, onChange, label = 'اختار صو
   return <fieldset className="avatar-picker">
     <legend>{label}</legend>
     <div className="avatar-picker-grid">
-      {PLAYER_AVATARS.map(avatar => <button type="button" key={avatar.id} className={`avatar-choice${value === avatar.id ? ' selected' : ''}`} aria-pressed={value === avatar.id} onClick={() => onChange(avatar.id)}>
+      {PLAYER_AVATARS.map((avatar, index) => <button type="button" key={avatar.id} className={`avatar-choice${value === avatar.id ? ' selected' : ''}`} aria-label={`Choose avatar ${index + 1}`} aria-pressed={value === avatar.id} onClick={() => onChange(avatar.id)}>
         <span className="avatar-art"><AvatarArt avatar={avatar}/></span>
-        <span className="avatar-label">{avatar.label}</span>
       </button>)}
     </div>
   </fieldset>;
