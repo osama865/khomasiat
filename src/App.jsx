@@ -138,7 +138,7 @@ export default function App() {
   e.preventDefault();
   const name=welcomeName.trim(),phone=welcomePhone.trim();
   if(!name)return setWelcomeError('أكتب اسمك عشان نرحّب بيك.');
-  if(!/^[+0-9()\\s-]{9,18}$/.test(phone))return setWelcomeError('راجع رقم تلفونك وأكتبه بصورة صحيحة.');
+  if(!/^[+0-9()\s-]{9,18}$/.test(phone))return setWelcomeError('راجع رقم تلفونك وأكتبه بصورة صحيحة.');
   setSavingProfile(true);setWelcomeError('');
   let fingerprint='';
   try { fingerprint=await getBrowserFingerprint(); } catch(error) { console.warn('Fingerprint unavailable.',error); }
@@ -151,7 +151,7 @@ export default function App() {
   } finally { setSavingProfile(false); }
  }
  function home(){setNotice('');setPage('home');}
- function saveProfile(e){e.preventDefault();const name=loginForm.name.trim(),phone=loginForm.phone.trim();if(name.length<2){setLoginError('أكتب اسمك عشان نرحّب بيك.');return;}if(!/^[+0-9()\\s-]{9,18}$/.test(phone)){setLoginError('أكتب رقم تلفون صحيح.');return;}const next={name,phone};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));}catch(error){console.error(error);}setProfile(next);setLoginError('');setLoginOpen(false);}
+ function saveProfile(e){e.preventDefault();const name=loginForm.name.trim(),phone=loginForm.phone.trim();if(name.length<2){setLoginError('أكتب اسمك عشان نرحّب بيك.');return;}if(!/^[+0-9()\s-]{9,18}$/.test(phone)){setLoginError('أكتب رقم تلفون صحيح.');return;}const next={name,phone};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));}catch(error){console.error(error);}setProfile(next);setLoginError('');setLoginOpen(false);}
  function editProfile(){setLoginForm(profile||{name:'',phone:''});setLoginError('');setLoginOpen(true);}
 
  return <div className="public-app" dir="rtl">
