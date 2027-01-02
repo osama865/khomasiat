@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from './lib/supabaseClient';
 import { getBrowserFingerprint } from './lib/browserFingerprint';
-import AvatarPicker from './components/AvatarPicker';
+import AvatarPicker, { PlayerAvatar } from './components/AvatarPicker';
 
 const PROFILE_KEY = 'khomasiat-player-profile';
 const readProfile = () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch { return null; } };
@@ -142,7 +142,7 @@ export default function App() {
   function editProfile(){setLoginForm(profile?{...profile,avatarId:profile.avatarId||'black-bald'}:{name:'',phone:'',avatarId:'black-bald'});setLoginError('');setLoginStep('details');setLoginOpen(true);}
 
  return <div className="public-app" dir="rtl">
-  <header className="public-header"><button className="public-brand" onClick={home} aria-label="الرئيسية"><span className="brand-mark" aria-hidden="true">⚽</span><span><strong>حجز خماسيات</strong></span></button><div className="header-actions"><button className="header-link" onClick={()=>setPage('teams')}>الفرق الموجودة</button><button className="profile-chip" onClick={editProfile}>{profile?.name ? 'أهلاً، '+profile.name : 'دخول / تسجيل'}</button></div></header>
+  <header className="public-header"><button className="public-brand" onClick={home} aria-label="الرئيسية"><span className="brand-mark" aria-hidden="true">⚽</span><span><strong>حجز خماسيات</strong></span></button><div className="header-actions"><button className="header-link" onClick={()=>setPage('teams')}>الفرق الموجودة</button><button className="profile-chip" onClick={editProfile}>{profile?.name ? <><PlayerAvatar avatarId={profile.avatarId} className="profile-chip-avatar"/><span>أهلاً، {profile.name}</span></> : 'دخول / تسجيل'}</button></div></header>
   <main className="public-main">
    {(notice||dataError)&&<div className="notice" role="status"><span>{notice||dataError}</span><button onClick={()=>{setNotice('');setDataError('');}} aria-label="إغلاق">×</button></div>}
    {page==='home'&&<div className="public-page">
