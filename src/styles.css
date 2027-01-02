@@ -186,3 +186,16 @@
 @keyframes keeper-dive{0%,15%{transform:translate(0,0) rotate(0)}52%{transform:translate(-17px,-5px) rotate(-35deg)}75%,100%{transform:translate(-19px,-3px) rotate(-40deg)}}
 @keyframes trail-fade{0%,18%{opacity:0;stroke-dashoffset:50}58%{opacity:.8;stroke-dashoffset:0}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.goalkeeper,.goal-ball,.ball-trail{animation:none}.goal-ball{transform:translate(145px,-63px) scale(.8)}}
+
+
+/* Preset player avatar selection */
+.avatar-picker{border:0;padding:0;margin:8px 0 18px;min-width:0}
+.avatar-picker legend{font-size:13px;font-weight:600;color:#24372c;margin-bottom:10px}
+.avatar-picker-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.avatar-choice{min-width:0;border:1px solid #e5ebe6;background:#fbfcfb;border-radius:12px;padding:7px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#34473b;transition:border-color .15s,background .15s,transform .15s}
+.avatar-choice:hover{border-color:#8ab99a;transform:translateY(-1px)}
+.avatar-choice.selected{border:2px solid var(--green);padding:6px 3px 7px;background:#edf7f0;box-shadow:0 0 0 2px #176b4612}
+.avatar-art{display:block;width:100%;max-width:86px;aspect-ratio:1/1;overflow:hidden;border-radius:10px;background:radial-gradient(circle at 50% 35%,#fff 0,#f0f4f0 70%,#e4ebe5 100%)}
+.avatar-art svg{display:block;width:100%;height:100%}
+.avatar-label{font-size:10px;line-height:1.4;text-align:center}
+@media(max-width:520px){.avatar-picker-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.avatar-choice{padding:5px 2px 6px;border-radius:9px}.avatar-art{border-radius:7px}.avatar-label{font-size:9px}}
