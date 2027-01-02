@@ -2,7 +2,7 @@
 
 **Project:** حجز خماسيات  
 **Document type:** Product / functional requirements  
-**Status:** Initial working specification — requirements documented; implementation not started
+**Status:** Working specification — Stage 1 Team Discovery implemented in the current feature branch; Stages 2–4 remain future work
 
 ## 1. Purpose
 
@@ -291,9 +291,11 @@ The following points are intentionally unresolved; they should be agreed before 
 
 ## 15. Delivery boundary
 
-This document records the intended product behaviour and the unresolved decisions. It does not authorise or describe a completed implementation.
+This document records the intended product behaviour and the unresolved decisions. The staged delivery sequence and acceptance criteria are tracked in [Team Discovery, Membership & Notifications — Delivery Roadmap](TEAM-DISCOVERY-AND-MEMBERSHIP-ROADMAP.md).
 
-No account system, team privacy controls, team search, join-request workflow, or notification system has been implemented by this document. The existing booking system remains the current working product until these requirements are reviewed and implementation is separately started.
+Stage 1 (public team discovery, team-name search, public/private visibility filtering, and open/locked membership status display) is implemented on the current feature branch. It has not been merged to the production branch or deployed as part of this work.
+
+Stages 2–4 (player join requests, captain management, and in-app notifications) remain future work. Persistent account identity, verified captain ownership, and the complete membership system are not yet implemented. The existing booking flow remains in place and must be preserved.
 
 ## 16. Acceptance checklist
 
