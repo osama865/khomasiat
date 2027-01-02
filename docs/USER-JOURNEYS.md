@@ -52,17 +52,18 @@ Suggested landing-page content:
 
 Do not overload the landing page with administrative statistics or secondary information. The two actions should be visually prominent.
 
-### Step A2 — Explore existing teams
+### Step A2 — Discover existing teams
 
-Show a simple list of registered teams.
+Show a simple, searchable list of **public** teams.
 
-Each team entry should show, where available:
+Each team card should show only the information needed for discovery:
 - Team name.
 - Captain name.
-- Captain phone number.
-- Player names, without making the card excessively long.
+- Membership availability: open or currently closed.
 
-A visitor interested in joining a team can use the captain's contact number to contact them. Do not imply that the website has an in-app team-joining or messaging feature unless one is implemented.
+Provide a search field that filters by team name as the visitor types. Search results must never include private teams. Do not expose captain phone numbers or individual player names on discovery cards.
+
+During the discovery stage, membership availability is informational only. The join-request action will be added in the next stage, and captain controls for changing availability will be added in the captain-management stage.
 
 Provide a clear action to register a new team, such as «سجّل فريقك».
 
