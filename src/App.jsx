@@ -142,7 +142,7 @@ export default function App() {
    }
    if(!user)throw new Error('تعذر إنشاء جلسة اللاعب.');
    const {error}=await supabase.from('team_join_requests').insert({
-    team_id:team.id,player_id:user.id,player_name:playerProfile.name.trim(),player_phone:playerProfile.phone.trim(),status:'pending'
+    team_id:team.id,player_id:user.id,player_name:playerProfile.name.trim(),player_phone:playerProfile.phone.trim()
    });
    if(error){
     if(error.code==='23505'){
