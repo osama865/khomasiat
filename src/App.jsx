@@ -99,7 +99,7 @@ export default function App() {
   if(!/^[+0-9()\s-]{9,18}$/.test(phone))return setNotice('راجع رقم تلفون الكابتن وأكتبه بصورة صحيحة.');
   const players=newTeam.players.map(x=>x.trim()).filter(Boolean);
   setNotice('');
-  const {data,error}=await supabase.from('teams').insert({name,captain,phone,players}).select('id,name,captain,phone,players').single();
+  const {data,error}=await supabase.from('teams').insert({name,captain,phone,players}).select('id,name,captain,phone,players,visibility,join_status').single();
   if(error){console.error(error);setNotice('ما قدرنا نسجّل الفريق. راجع البيانات وحاول تاني.');return;}
   setTeams(v=>[...v,data]);
   setTeamId(String(data.id));
