@@ -63,7 +63,7 @@ Each team card should show only the information needed for discovery:
 
 Provide a search field that filters by team name as the visitor types. Search results must never include private teams. Do not expose captain phone numbers or individual player names on discovery cards.
 
-During the discovery stage, membership availability is informational only. The join-request action will be added in the next stage, and captain controls for changing availability will be added in the captain-management stage.
+A player can request to join a team that is open. If the player has not entered their name and phone yet, the profile step opens first and the request continues after the profile is saved. The player can see their own request status (pending, accepted, or declined) under «طلبات الانضمام». A declined request can be submitted again. Captain review and the ability to change team availability are handled in the later captain-management stage.
 
 Provide a clear action to register a new team, such as «سجّل فريقك».
 
