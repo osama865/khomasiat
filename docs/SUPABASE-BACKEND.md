@@ -66,7 +66,7 @@ A partial unique index on `(booking_date, time_slot)` for confirmed bookings pre
 - Anonymous visitors can read only the booking date/time columns needed to display availability.
 - Anonymous visitors can create bookings but cannot update or delete teams or bookings.
 - Booking contact numbers and booking IDs are not granted to the public Data API.
-- Team captain phone numbers are publicly visible on team cards, as required by the current discovery journey.
+- Captain phone numbers are stored for operational contact but are not publicly readable through the Data API. Player-name arrays are also not publicly readable.
 - Realtime is enabled for booking changes so open pages can refresh availability.
 
 This is a public booking MVP, not an authenticated administration system. Add a separate authenticated management workflow before enabling cancellation, editing, or staff-only operations.
@@ -87,7 +87,7 @@ This is a public booking MVP, not an authenticated administration system. Add a 
 - [ ] Register a test team and confirm it appears on another device.
 - [ ] Create a test booking and confirm the slot becomes unavailable elsewhere.
 - [ ] Attempt a simultaneous duplicate booking and confirm only one succeeds.
-- [ ] Confirm the captain phone is displayed as intended.
+- [ ] Confirm public discovery does not expose captain phone numbers or player-name arrays.
 - [ ] Build and test the site on desktop and mobile.
 
 ## 7. Schema source
