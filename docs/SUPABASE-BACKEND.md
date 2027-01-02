@@ -60,6 +60,7 @@ A partial unique index on `(booking_date, time_slot)` for confirmed bookings pre
 
 - Row Level Security is enabled on both tables.
 - Anonymous visitors can read public teams only; Row Level Security excludes private teams.
+- Public Data API reads are limited to team ID, name, captain name, creation timestamp, visibility, and membership status. Captain phone numbers and player-name arrays are not publicly readable.
 - Anonymous visitors can register public teams with the default `open` membership status. Public clients cannot create private or locked teams.
 - Public team discovery displays the team name, captain name, and membership availability. It does not display captain phone numbers or individual player names on the discovery card.
 - Anonymous visitors can read only the booking date/time columns needed to display availability.
