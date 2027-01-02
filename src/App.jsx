@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from './lib/supabaseClient';
 
+const PROFILE_KEY = 'khomasiat-player-profile';
+const readProfile = () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch { return null; } };
 const TIMES = Array.from({ length: 19 }, (_, index) => `${String(index + 5).padStart(2, '0')}:00`);
 const today = () => { const d = new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
 const formatDate = value => new Date(value + 'T12:00:00').toLocaleDateString('ar-SD',{weekday:'long',day:'numeric',month:'long'});
@@ -11,6 +13,10 @@ function GoalLoader({label='جاري التحميل...'}) {
 
 export default function App() {
  const [page,setPage]=useState('home');
+ const [profile,setProfile]=useState(readProfile);
+ const [loginOpen,setLoginOpen]=useState(!readProfile());
+ const [loginForm,setLoginForm]=useState(()=>readProfile()||{name:'',phone:''});
+ const [loginError,setLoginError]=useState('');
  const [teams,setTeams]=useState([]);
  const [bookings,setBookings]=useState([]);
  const [notice,setNotice]=useState('');
@@ -111,13 +117,15 @@ export default function App() {
   setConfirmed(booking);setContact('');setNotice('');setPage('confirmation');
  }
  function home(){setNotice('');setPage('home');}
+ function saveProfile(e){e.preventDefault();const name=loginForm.name.trim(),phone=loginForm.phone.trim();if(name.length<2){setLoginError('أكتب اسمك عشان نرحّب بيك.');return;}if(!/^[+0-9()\\s-]{9,18}$/.test(phone)){setLoginError('أكتب رقم تلفون صحيح.');return;}const next={name,phone};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));}catch(error){console.error(error);}setProfile(next);setLoginError('');setLoginOpen(false);}
+ function editProfile(){setLoginForm(profile||{name:'',phone:''});setLoginError('');setLoginOpen(true);}
 
  return <div className="public-app" dir="rtl">
-  <header className="public-header"><button className="public-brand" onClick={home} aria-label="الرئيسية"><span className="brand-mark" aria-hidden="true">⚽</span><span><strong>حجز خماسيات</strong></span></button><button className="header-link" onClick={()=>setPage('teams')}>الفرق الموجودة</button></header>
+  <header className="public-header"><button className="public-brand" onClick={home} aria-label="الرئيسية"><span className="brand-mark" aria-hidden="true">⚽</span><span><strong>حجز خماسيات</strong></span></button><div className="header-actions"><button className="header-link" onClick={()=>setPage('teams')}>الفرق الموجودة</button><button className="profile-chip" onClick={editProfile}>{profile?.name ? 'أهلاً، '+profile.name : 'دخول / تسجيل'}</button></div></header>
   <main className="public-main">
    {(notice||dataError)&&<div className="notice" role="status"><span>{notice||dataError}</span><button onClick={()=>{setNotice('');setDataError('');}} aria-label="إغلاق">×</button></div>}
    {page==='home'&&<div className="public-page">
-    <section className="public-hero"><div className="public-hero-copy"><span className="welcome-kicker">يا مرحب بيك 👋</span><h1>جاهز للكورة؟</h1><p>احجز زمنك وتعال ألعب.</p></div></section>
+    <section className="public-hero"><div className="public-hero-copy"><span className="welcome-kicker">يا مرحب بيك {profile?.name ? profile.name+' 👋' : '👋'}</span><h1>جاهز للكورة؟</h1><p>احجز زمنك وتعال ألعب.</p></div></section>
     <section className="journey-options"><article className="journey-card"><span className="journey-icon">⚽</span><div><h2>عندك فريق ومسجّل معانا؟</h2><p>أختار فريقك واحجز الزمن المناسب.</p></div><button className="button button-primary" onClick={()=>openBooking()}>احجز لفريقك <span>←</span></button></article>
     <article className="journey-card"><span className="journey-icon">＋</span><div><h2>أول مرة تزورنا؟</h2><p>شوف الفرق الموجودة أو سجّل فريقك الجديد.</p></div><button className="button button-outline" onClick={()=>setPage('teams')}>استكشف الفرق <span>←</span></button></article></section>
     <p className="hours-note">مواعيد اللعب: من ٥ صباحاً إلى ١١ مساءً</p></div>}
@@ -132,6 +140,7 @@ export default function App() {
     <button className="button button-primary full-width" type="submit" disabled={!selectedTeam||!time||!available.length||loadingSlots}>أكد الحجز <span>←</span></button></form>}</div>}
    {page==='confirmation'&&confirmed&&<div className="public-page narrow-page confirmation-page"><div className="confirmation-mark">✓</div><span className="eyebrow">تم تسجيل الحجز</span><h1>تمام، حجز فريقك اتسجّل.</h1><p>مستنينكم. دي تفاصيل حجزكم:</p><div className="panel confirmation-details"><div><small>الفريق</small><strong>{confirmed.teamName}</strong></div><div><small>اليوم</small><strong>{formatDate(confirmed.date)}</strong></div><div><small>الزمن</small><strong dir="ltr">{confirmed.time}</strong></div></div><button className="button button-primary full-width" onClick={home}>العودة للرئيسية</button><button className="text-button" onClick={()=>openBooking(confirmed.teamId)}>احجز زمن تاني لنفس الفريق</button></div>}
   </main>
+  {loginOpen&&<div className="welcome-overlay" role="presentation"><section className="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title" dir="rtl"><button className="welcome-close" type="button" onClick={()=>{if(profile)setLoginOpen(false);}} aria-label="إغلاق" disabled={!profile}>×</button><div className="welcome-animation"><GoalLoader label=""/><span className="football-spark spark-one">✦</span><span className="football-spark spark-two">✦</span></div><div className="welcome-modal-copy"><span className="eyebrow">حجز خماسيات</span><h2 id="welcome-title">{profile?'تعديل بياناتك':'يا مرحب بيك في خماسيات! 👋'}</h2><p>{profile?'حدّث اسمك ورقم تلفونك.':'قبل ما نبدأ، خلّينا نتعرّف عليك. أدخل اسمك ورقم تلفونك.'}</p></div><form className="welcome-login-form" onSubmit={saveProfile}><label>اسمك<input autoFocus value={loginForm.name} onChange={e=>setLoginForm({...loginForm,name:e.target.value})} placeholder="أكتب اسمك" autoComplete="name" maxLength={60} required/></label><label>رقم تلفونك<input type="tel" inputMode="tel" value={loginForm.phone} onChange={e=>setLoginForm({...loginForm,phone:e.target.value})} placeholder="09XXXXXXXX أو +249..." autoComplete="tel" minLength={9} maxLength={18} required/></label>{loginError&&<p className="login-error" role="alert">{loginError}</p>}<button className="button button-primary full-width" type="submit">{profile?'حفظ التعديلات':'يلا نبدأ'} <span>←</span></button></form><small className="welcome-modal-footnote">خطوة بسيطة ونكون جاهزين للكورة ⚽</small></section></div>}
   <footer className="public-footer"><span>حجز خماسيات</span></footer>
  </div>;
 }
