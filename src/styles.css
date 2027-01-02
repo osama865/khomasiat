@@ -249,3 +249,44 @@
 .welcome-modal-note{display:block;color:#a0aaa2;font-size:9px;margin-top:13px}
 @media(max-width:480px){.welcome-modal{padding:19px 17px 18px;border-radius:15px}.welcome-modal-art{height:120px}.welcome-modal h1{font-size:21px}.welcome-modal-copy{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.welcome-modal{animation:none}}
+
+
+/* Refined pitch animation and two-step player welcome */
+.goal-loader{min-height:150px;gap:10px}
+.pitch-scene{position:relative;width:min(100%,330px);height:150px;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#234c35 0,#102b1e 72%);box-shadow:inset 0 0 35px #07170d55}
+.pitch-glow{position:absolute;width:220px;height:110px;border-radius:50%;background:#69c98b22;filter:blur(20px)}
+.pitch{position:relative;width:245px;height:108px;border:1.5px solid #d7f1dcaa;border-radius:3px;background:repeating-linear-gradient(90deg,#2c7048 0 30px,#286640 30px 60px);box-shadow:0 8px 20px #07170d55;transform:perspective(360px) rotateX(17deg)}
+.pitch:before{content:"";position:absolute;inset:0 50% 0 auto;border-right:1px solid #d7f1dcaa}
+.pitch-half{position:absolute;width:39px;height:39px;border:1px solid #d7f1dcaa;border-radius:50%;left:calc(50% - 20px);top:33px}
+.pitch-circle{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;left:calc(50% - 2px);top:50px}
+.pitch-box{position:absolute;top:26px;width:24px;height:56px;border:1px solid #d7f1dcaa}
+.pitch-box-left{left:-1px;border-left:0}.pitch-box-right{right:-1px;border-right:0}
+.pitch-goal{position:absolute;top:40px;width:8px;height:28px;border:1px solid #d7f1dcaa}
+.pitch-goal-left{left:-9px}.pitch-goal-right{right:-9px}
+.stadium-ball{position:absolute;z-index:2;left:calc(50% - 12px);top:67px;width:23px;height:23px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff 0 18%,#dce6df 44%,#87968c 100%);box-shadow:0 4px 7px #06150c88;animation:match-ball-flight 2.5s cubic-bezier(.33,.02,.58,.98) infinite}
+.stadium-ball:before,.stadium-ball:after,.stadium-ball span{content:"";position:absolute;background:#25372c}
+.stadium-ball:before{width:7px;height:7px;left:8px;top:7px;clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)}
+.stadium-ball:after{width:4px;height:4px;left:2px;top:3px;border-radius:50%}
+.stadium-ball span{width:4px;height:4px;right:2px;bottom:3px;border-radius:50%}
+.ball-shadow{position:absolute;z-index:1;width:20px;height:5px;border-radius:50%;background:#06150c88;left:calc(50% - 10px);top:103px;filter:blur(2px);animation:match-ball-shadow 2.5s ease-in-out infinite}
+.goal-loader-label{color:#d3e6d7;font-size:11px}
+@keyframes match-ball-flight{0%,8%{transform:translate(-72px,20px) rotate(0) scale(1)}42%{transform:translate(0,-18px) rotate(190deg) scale(.86)}70%{transform:translate(74px,12px) rotate(360deg) scale(.72)}82%,100%{transform:translate(74px,12px) rotate(360deg) scale(.72)}}
+@keyframes match-ball-shadow{0%,8%{transform:translateX(-72px) scale(1);opacity:.7}42%{transform:translateX(0) scale(.8);opacity:.45}70%,100%{transform:translateX(74px) scale(.65);opacity:.3}}
+.welcome-animation{height:170px;background:#102b1e}
+.welcome-animation .goal-loader{min-height:150px}
+.welcome-animation .pitch-scene{width:100%;height:170px;border-radius:0;background:radial-gradient(ellipse at center,#28583a,#102b1e 75%);box-shadow:none}
+.welcome-animation .pitch{width:270px;height:116px}
+.welcome-animation .goal-loader-label{display:none}
+.football-spark{display:none}
+.welcome-modal{max-height:min(94vh,790px)}
+.welcome-modal-copy{margin:14px 0 13px}
+.welcome-login-form .avatar-picker{margin:0 0 3px}
+.welcome-login-form .avatar-picker legend{font-size:12px;margin-bottom:9px}
+.welcome-login-form .avatar-picker-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.welcome-login-form .avatar-choice{padding:5px 3px 7px;border-radius:10px}
+.welcome-login-form .avatar-choice.selected{padding:4px 2px 6px}
+.welcome-login-form .avatar-art{max-width:66px;border-radius:8px}
+.welcome-login-form .avatar-label{font-size:9px}
+.welcome-step-back{justify-self:start;border:0;background:transparent;color:#65816d;font-size:11px;padding:2px 0}
+@media(max-width:520px){.welcome-animation{height:145px}.welcome-animation .pitch-scene{height:145px}.welcome-login-form .avatar-picker-grid{gap:4px}.welcome-login-form .avatar-art{max-width:54px}.welcome-login-form .avatar-label{font-size:8px}.welcome-modal{max-height:94vh}}
+@media(prefers-reduced-motion:reduce){.stadium-ball,.ball-shadow{animation:none}.stadium-ball{transform:translate(74px,12px) scale(.72)}.ball-shadow{transform:translateX(74px) scale(.65)}}
