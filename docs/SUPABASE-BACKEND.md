@@ -41,6 +41,21 @@ Never place a Supabase secret or service-role key in frontend environment variab
 | `created_at` | Registration timestamp |
 | `visibility` | `public` or `private`; defaults to `public` |
 | `join_status` | `open` or `locked`; defaults to `open` |
+| `is_demo` | Marks seeded demonstration teams; defaults to `false` |
+
+### `team_join_requests`
+
+| Column | Purpose |
+|---|---|
+| `id` | Request UUID |
+| `team_id` | Requested public team |
+| `player_id` | Supabase anonymous Auth user who submitted the request |
+| `player_name` | Player name snapshot at submission |
+| `player_phone` | Player phone snapshot at submission; private to the requester and future team-management permissions |
+| `status` | `pending`, `accepted`, or `declined`; new requests are always `pending` |
+| `created_at` | Submission timestamp |
+
+A partial unique index prevents more than one pending or accepted request for the same player/team pair. A declined request can be submitted again.
 
 ### `bookings`
 
@@ -62,6 +77,10 @@ A partial unique index on `(booking_date, time_slot)` for confirmed bookings pre
 - Anonymous visitors can read public teams only; Row Level Security excludes private teams.
 - Public Data API reads are limited to team ID, name, captain name, creation timestamp, visibility, and membership status. Captain phone numbers and player-name arrays are not publicly readable.
 - Anonymous visitors can register public teams with the default `open` membership status. Public clients cannot create private or locked teams.
+- Join requests require a Supabase anonymous Auth session. Each player can read only their own requests and can insert a request only for a public team that is currently open.
+- Anonymous users cannot update or delete requests, cannot read other players' requests, and cannot approve or decline requests. Captain decisions are Stage 3.
+- Anonymous sign-ins must be enabled under Supabase Auth providers. The app creates the guest session when a player first requests to join; the session is persisted by the Supabase client in that browser.
+- Anonymous sessions are browser/device-bound. Clearing browser data or switching devices loses access to that guest identity; the browser fingerprint is not used as a database authorization credential.
 - Public team discovery displays the team name, captain name, and membership availability. It does not display captain phone numbers or individual player names on the discovery card.
 - Anonymous visitors can read only the booking date/time columns needed to display availability.
 - Anonymous visitors can create bookings but cannot update or delete teams or bookings.
