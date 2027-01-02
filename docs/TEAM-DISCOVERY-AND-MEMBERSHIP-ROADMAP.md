@@ -95,7 +95,11 @@ Allow a player to request membership in a public team that is open to requests, 
 - Prevent duplicate active requests from the same player to the same team.
 - The player can see their own requests only.
 - The player cannot approve, decline, or otherwise alter the request decision.
-- The initial design should define whether a player can cancel a pending request and retry after a decline before implementation.
+- Players cannot cancel a pending request in Stage 2.
+- A declined request can be submitted again; a pending or accepted request cannot be duplicated.
+- Request submission uses a Supabase anonymous Auth session. No password, OTP, or extra login form is shown.
+- The app stores the requester's name and phone as a private snapshot on the request.
+- Captain review and status changes remain Stage 3.
 
 ### Stage 2 acceptance checklist
 
@@ -197,7 +201,11 @@ Keep players and captains informed about membership activity without adding unne
 - Keep Arabic wording consistent and natural for the target audience.
 - Do not implement multiple stages at once. Complete and verify each stage before starting the next.
 
-## 7. Current scope
+## 7. Demo data
+
+Nine clearly marked demonstration teams are seeded in the connected database so the discovery and join-request experience has realistic sample content. Their names and captain names are fictional; their contact numbers are non-working placeholders and are never exposed through public team reads. They are tagged with `is_demo = true` so they can be identified and removed later without touching real teams.
+
+## 8. Current scope
 
 Stage 1 (Team Discovery) and Stage 2 (Player Join Requests) have been implemented on the current feature branch. Stage 3 and Stage 4 remain future work and must not be represented as implemented until their respective acceptance criteria have been verified.
 
