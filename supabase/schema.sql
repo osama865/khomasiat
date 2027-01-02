@@ -102,10 +102,11 @@ revoke all privileges on table public.team_join_requests from public, anon, auth
 revoke all privileges on table public.bookings from public, anon, authenticated;
 
 grant usage on schema public to anon, authenticated;
-grant insert on public.teams to anon, authenticated;
+grant insert (name, captain, phone, players) on public.teams to anon, authenticated;
 grant select (id, name, captain, created_at, visibility, join_status, is_demo)
   on public.teams to anon, authenticated;
-grant select, insert on public.team_join_requests to authenticated;
+grant select on public.team_join_requests to authenticated;
+grant insert (team_id, player_id, player_name, player_phone) on public.team_join_requests to authenticated;
 grant select (booking_date, time_slot) on public.bookings to anon, authenticated;
 grant insert (team_id, booking_date, time_slot, contact_phone)
   on public.bookings to anon, authenticated;
