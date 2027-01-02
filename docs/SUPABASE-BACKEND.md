@@ -73,12 +73,13 @@ A partial unique index on `(booking_date, time_slot)` for confirmed bookings pre
 
 ## 4. Public access and security
 
-- Row Level Security is enabled on both tables.
+- Row Level Security is enabled on all three tables.
 - Anonymous visitors can read public teams only; Row Level Security excludes private teams.
 - Public Data API reads are limited to team ID, name, captain name, creation timestamp, visibility, and membership status. Captain phone numbers and player-name arrays are not publicly readable.
-- Anonymous visitors can register public teams with the default `open` membership status. Public clients cannot create private or locked teams.
-- Join requests require a Supabase anonymous Auth session. Each player can read only their own requests and can insert a request only for a public team that is currently open.
+- Anonymous visitors can register public teams with the default `open` membership status. Public clients can insert only team name, captain name, phone, and player names; visibility, join status, and the demo marker are database-controlled.
+- Join requests require a Supabase anonymous Auth session. Each player can read only their own requests and can insert only the team, player ID, name, and phone fields for a public team that is currently open. The database supplies the request ID, timestamp, and pending status.
 - Anonymous users cannot update or delete requests, cannot read other players' requests, and cannot approve or decline requests. Captain decisions are Stage 3.
+- Nine fictional demonstration teams are tagged with `is_demo = true`. Their phone values are non-working placeholders and are not exposed by the public Data API.
 - Anonymous sign-ins must be enabled under Supabase Auth providers. The app creates the guest session when a player first requests to join; the session is persisted by the Supabase client in that browser.
 - Anonymous sessions are browser/device-bound. Clearing browser data or switching devices loses access to that guest identity; the browser fingerprint is not used as a database authorization credential.
 - Public team discovery displays the team name, captain name, and membership availability. It does not display captain phone numbers or individual player names on the discovery card.
