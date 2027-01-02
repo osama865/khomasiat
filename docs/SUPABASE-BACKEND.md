@@ -75,14 +75,14 @@ A partial unique index on `(booking_date, time_slot)` for confirmed bookings pre
 
 - Row Level Security is enabled on all three tables.
 - Anonymous visitors can read public teams only; Row Level Security excludes private teams.
-- Public Data API reads are limited to team ID, name, captain name, creation timestamp, visibility, and membership status. Captain phone numbers and player-name arrays are not publicly readable.
+- Public Data API reads are limited to team ID, name, captain name, creation timestamp, visibility, membership status, and the demo marker. Captain phone numbers and player-name arrays are not publicly readable.
 - Anonymous visitors can register public teams with the default `open` membership status. Public clients can insert only team name, captain name, phone, and player names; visibility, join status, and the demo marker are database-controlled.
 - Join requests require a Supabase anonymous Auth session. Each player can read only their own requests and can insert only the team, player ID, name, and phone fields for a public team that is currently open. The database supplies the request ID, timestamp, and pending status.
 - Anonymous users cannot update or delete requests, cannot read other players' requests, and cannot approve or decline requests. Captain decisions are Stage 3.
 - Nine fictional demonstration teams are tagged with `is_demo = true`. Their phone values are non-working placeholders and are not exposed by the public Data API.
 - Anonymous sign-ins must be enabled under Supabase Dashboard → Authentication → Providers → Anonymous Sign-Ins. The app creates the guest session when a player first requests to join; the session is persisted by the Supabase client in that browser.
 - Anonymous sessions are browser/device-bound. Clearing browser data or switching devices loses access to that guest identity; the browser fingerprint is not used as a database authorization credential.
-- Public team discovery displays the team name, captain name, and membership availability. It does not display captain phone numbers or individual player names on the discovery card.
+- Public team discovery displays the team name, captain name, membership availability, and a «فريق تجريبي» marker only for seeded demo rows. It does not display captain phone numbers or individual player names on the discovery card.
 - Anonymous visitors can read only the booking date/time columns needed to display availability.
 - Anonymous visitors can create bookings but cannot update or delete teams or bookings.
 - Booking contact numbers and booking IDs are not granted to the public Data API.
