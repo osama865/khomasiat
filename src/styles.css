@@ -290,3 +290,11 @@
 .welcome-step-back{justify-self:start;border:0;background:transparent;color:#65816d;font-size:11px;padding:2px 0}
 @media(max-width:520px){.welcome-animation{height:145px}.welcome-animation .pitch-scene{height:145px}.welcome-login-form .avatar-picker-grid{gap:4px}.welcome-login-form .avatar-art{max-width:54px}.welcome-login-form .avatar-label{font-size:8px}.welcome-modal{max-height:94vh}}
 @media(prefers-reduced-motion:reduce){.stadium-ball,.ball-shadow{animation:none}.stadium-ball{transform:translate(74px,12px) scale(.72)}.ball-shadow{transform:translateX(74px) scale(.65)}}
+
+/* Player avatar detail and compact profile identity */
+.player-avatar-art{display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.player-avatar-art svg{display:block;width:100%;height:100%}
+.profile-chip{display:inline-flex;align-items:center;gap:8px;direction:rtl;max-width:240px}
+.profile-chip-avatar{width:29px;height:29px;border-radius:50%;background:#dcebe0;border:1.5px solid #c5dccb;box-shadow:0 1px 3px #17332620}
+.profile-chip-avatar svg{width:100%;height:100%}
+@media(max-width:520px){.profile-chip{gap:6px;max-width:160px}.profile-chip-avatar{width:26px;height:26px}}
