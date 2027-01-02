@@ -12,7 +12,7 @@ Define the next product layer for team management:
 - Assign **Captain** and **Player** roles per team membership, not as mutually exclusive global account types.
 - Give captains control over each team's discoverability and whether it accepts membership requests.
 - Let players search for teams and request to join.
-- Introduce simple, customisable 3D avatars.
+- Introduce a fixed selection of 10 ready-made male 3D avatars, with no customisation in the initial version.
 - Introduce a basic notification system so users can follow important events.
 
 The aim is to add these capabilities without making the booking experience feel like a complicated social network or administration dashboard.
@@ -29,11 +29,9 @@ There are no conventional username/password credentials in this proposed model. 
 
 ### Browser fingerprinting and account recognition
 
-The proposed approach is to use browser fingerprinting to help recognise a returning browser/account without asking users to create a conventional password. This is recorded as a product direction, but a browser fingerprint is not a stable or secret credential: it can change when browser settings, devices, or software change, and it can be imitated or shared. It can also create privacy and consent considerations.
+Browser fingerprinting is the chosen approach for recognising returning users and associating them with their lightweight accounts. The initial product scope will use browser fingerprinting without adding conventional login credentials or a separate verification step.
 
-A fingerprint can be used as a device-recognition or risk signal, but **must not be the sole proof of account ownership or the only protection for captain privileges**. If a fingerprint changes, the user may be unable to recover the account; if it is copied or spoofed, another person may impersonate the user. Before implementation, define a recovery and re-association process and an additional trusted way to approve sensitive captain actions or account ownership. This document does not assume OTP or passwords are approved.
-
-Existing teams also need a controlled initial claiming/assignment process so the first account associated with a team cannot simply claim captain privileges by entering a matching name or phone number.
+Existing teams still need an initial assignment process so their current captains are associated with the correct accounts.
 
 ## 3. Account types
 
@@ -237,19 +235,32 @@ The current website displays captain phone numbers on public team cards. Account
 
 ## 12. User avatars
 
-Users should be able to represent themselves with simple, stylised 3D avatars rather than needing to upload a personal photograph.
+Users will choose from a fixed set of **10 ready-made male 3D avatars**. The player base for this product is exclusively male, so the initial avatar collection will contain male characters only.
 
-Initial direction:
+Initial requirements:
 
-- Provide a curated set of 3D avatar styles or a simple avatar customisation experience.
-- Let users choose an avatar that resembles them through supported appearance options.
-- Keep the visual style consistent across all avatars so they feel like one coherent product feature.
-- Show the user's avatar in relevant places such as team member lists, player profiles, join requests, and notifications where appropriate.
-- Keep avatar selection optional and provide a sensible default avatar.
-- Store an avatar selection/configuration reference with the user's account so it persists across devices.
-- Avoid requiring users to upload images or provide additional personal information to create an avatar.
+- Provide exactly 10 ready-made avatars in one consistent 3D visual style.
+- Users choose one avatar from the collection; they cannot customise facial features, hair, clothing, or other attributes in this version.
+- The avatars should have varied skin tones, hairstyles, facial hair, and accessories so users can select a character that broadly resembles them.
+- Use the visual direction of the Instagram reference shared by the product owner, where accessible; the intended result is a friendly, stylised 3D character rather than a photograph or realistic portrait.
+- Make one avatar the default for users who do not make a selection.
+- Store the selected avatar with the user's account so it remains consistent across devices.
+- Show the selected avatar in relevant places such as team member lists, player profiles, join requests, and notifications where appropriate.
 
-The exact avatar builder, available options, rendering technology, and whether avatars are static 3D renders or interactive 3D models remain design decisions. The requirement is for simple 3D-style avatars that users can customise to resemble themselves, not realistic biometric likeness or facial recognition.
+### Initial avatar collection
+
+1. Dark-skinned, bald, clean-shaven.
+2. Dark-skinned, full/thick hair, clean-shaven.
+3. Light-skinned, wearing glasses.
+4. Light-skinned, with a beard.
+5. Dark-skinned, with a beard.
+6. Dark-skinned, short curly hair, clean-shaven.
+7. Dark-skinned, short hair with a fade, clean-shaven.
+8. Dark-skinned, medium-length curly hair, clean-shaven.
+9. Light-skinned, short dark hair, clean-shaven.
+10. Light-skinned, bald, clean-shaven.
+
+The list defines the initial character concepts. The final artwork should keep the same proportions, rendering quality, lighting, and overall style across all ten options.
 
 ## 13. UX principles
 
@@ -268,17 +279,15 @@ The exact avatar builder, available options, rendering technology, and whether a
 
 The following points are intentionally unresolved; they should be agreed before database and UI implementation.
 
-1. **Identity and account recovery:** What additional trusted process, if any, should support browser fingerprint recognition and protect sensitive captain actions? How can a user recover access after changing or losing a browser/device?
 2. **Captain assignment:** How are existing teams and their current captains linked to the first accounts? Who can create or transfer captain membership?
 3. **Account uniqueness:** Can one phone number have only one account? How are duplicate profiles or shared phone numbers handled?
 4. **Team roles:** Can a team have more than one captain, or exactly one? (A user can already hold different roles across different teams.)
 5. **Membership rules:** Can a player belong to multiple teams? Can a player leave a team? Can a captain remove a member?
-6. **Avatar design:** Which avatar parts and appearance options should be customisable? Should users choose from preset 3D characters, customise them, or both? Should avatars be rendered in a consistent style and be visible in team/member views?
-7. **Request lifecycle:** Can a player cancel a pending request? Can a declined player submit another request later? Do requests expire?
-8. **Private teams:** Should captains be able to invite people to private teams through a link/code, or should private teams remain accessible only to existing members and the captain?
-9. **Booking permissions:** Who is allowed to book for a team after accounts and memberships are introduced?
-10. **Phone-number visibility:** Should captain/player phone numbers be public, visible only to members, or hidden except where explicitly shared?
-11. **Notifications:** Confirm in-app notifications as the first channel; decide whether any SMS/WhatsApp/push channel is required later.
+5. **Request lifecycle:** Can a player cancel a pending request? Can a declined player submit another request later? Do requests expire?
+6. **Private teams:** Should captains be able to invite people to private teams through a link/code, or should private teams remain accessible only to existing members and the captain?
+7. **Booking permissions:** Who is allowed to book for a team after accounts and memberships are introduced?
+8. **Phone-number visibility:** Should captain/player phone numbers be public, visible only to members, or hidden except where explicitly shared?
+9. **Notifications:** Confirm in-app notifications as the first channel; decide whether any SMS/WhatsApp/push channel is required later.
 
 ## 15. Delivery boundary
 
@@ -290,8 +299,7 @@ No account system, team privacy controls, team search, join-request workflow, or
 
 ### Accounts and permissions
 - [ ] Lightweight user profiles store name, phone number, and avatar configuration.
-- [ ] Browser fingerprinting is used only within the agreed device-recognition/security design and is not treated as sole authentication.
-- [ ] Account recovery and sensitive-action protection are defined.
+- [ ] Browser fingerprinting is used as the agreed account-recognition mechanism for the initial version.
 - [ ] Existing teams can be safely assigned to their legitimate captains.
 - [ ] Captain and Player roles are stored per team membership.
 - [ ] A user can captain one team and play in another, and can belong to multiple teams.
@@ -313,10 +321,11 @@ No account system, team privacy controls, team search, join-request workflow, or
 - [ ] Players can see their request status and resulting membership.
 
 ### Avatars
-- [ ] Users can choose and customise a simple 3D avatar.
+- [ ] Users can choose from exactly 10 ready-made male 3D avatars.
+- [ ] Avatar customisation is not included in the initial version.
 - [ ] Avatar selection persists across devices.
 - [ ] A default avatar is available.
-- [ ] Avatars appear consistently in relevant team and membership views.
+- [ ] All avatars share a consistent visual style and appear in relevant team and membership views.
 
 ### Notifications
 - [ ] Captains are notified about new join requests.
