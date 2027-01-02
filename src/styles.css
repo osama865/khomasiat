@@ -228,3 +228,24 @@
 @keyframes spark-float{0%,100%{transform:translateY(0) rotate(0);opacity:.55}50%{transform:translateY(-8px) rotate(25deg);opacity:1}}
 @media(max-width:520px){.public-header{padding:0 13px}.header-actions{gap:9px}.header-actions .header-link{font-size:10px}.profile-chip{max-width:125px;padding:7px 9px;font-size:10px}.welcome-modal{padding:19px 18px 18px;border-radius:15px}.welcome-animation{height:132px}.welcome-animation .goal-loader{min-height:125px}.welcome-modal-copy h2{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.welcome-overlay,.welcome-modal,.football-spark{animation:none}}
+
+
+/* First-visit welcome and simple player sign-in */
+.welcome-modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(9,24,16,.72);backdrop-filter:blur(7px);display:grid;place-items:center;padding:18px;overflow-y:auto}
+.welcome-modal{width:min(100%,440px);background:#fff;border:1px solid #e4eee6;border-radius:18px;padding:25px 27px 22px;box-shadow:0 28px 90px #07150d66;text-align:center;animation:welcome-pop .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes welcome-pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.welcome-modal-art{height:135px;margin:-4px auto 5px;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#eaf5ec 0,#f7faf7 64%,#fff 100%);display:grid;place-items:center;overflow:hidden}
+.welcome-modal-art .goal-loader{min-height:125px;width:100%;gap:0}
+.welcome-modal-art .goal-loader span{font-size:10px;color:#6f8b76}
+.welcome-modal-kicker{font-size:10px;font-weight:700;letter-spacing:.3px;color:#348052}
+.welcome-modal h1{font-size:24px;line-height:1.5;margin:7px 0 3px;color:#173326}
+.welcome-modal-copy{font-size:12px;line-height:1.9;color:#849087;margin:0 auto 17px;max-width:330px}
+.welcome-login-form{display:grid;gap:12px;text-align:right}
+.welcome-login-form label{display:grid;gap:6px;font-size:11px;font-weight:600;color:#405448}
+.welcome-login-form input{width:100%;border:1px solid #dfe9e1;border-radius:8px;background:#fbfdfb;padding:12px 13px;color:#26372d;font:inherit;font-size:13px;outline:none;direction:rtl;transition:border-color .15s,box-shadow .15s}
+.welcome-login-form input:focus{border-color:#6eae82;box-shadow:0 0 0 3px #eaf5ed}
+.welcome-login-form .button{margin-top:3px;min-height:45px}
+.welcome-login-error{margin:0;color:#b64e43;font-size:11px;line-height:1.6}
+.welcome-modal-note{display:block;color:#a0aaa2;font-size:9px;margin-top:13px}
+@media(max-width:480px){.welcome-modal{padding:19px 17px 18px;border-radius:15px}.welcome-modal-art{height:120px}.welcome-modal h1{font-size:21px}.welcome-modal-copy{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.welcome-modal{animation:none}}
