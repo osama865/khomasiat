@@ -279,15 +279,15 @@ The list defines the initial character concepts. The final artwork should keep t
 
 The following points are intentionally unresolved; they should be agreed before database and UI implementation.
 
-2. **Captain assignment:** How are existing teams and their current captains linked to the first accounts? Who can create or transfer captain membership?
-3. **Account uniqueness:** Can one phone number have only one account? How are duplicate profiles or shared phone numbers handled?
-4. **Team roles:** Can a team have more than one captain, or exactly one? (A user can already hold different roles across different teams.)
-5. **Membership rules:** Can a player belong to multiple teams? Can a player leave a team? Can a captain remove a member?
+1. **Captain assignment:** How are existing teams and their current captains linked to the first accounts? Who can create or transfer captain membership?
+2. **Account uniqueness:** Can one phone number have only one account? How are duplicate profiles or shared phone numbers handled?
+3. **Team roles:** Can a team have more than one captain, or exactly one? (A user can already hold different roles across different teams.)
+4. **Membership rules:** Can a player belong to multiple teams? Can a player leave a team? Can a captain remove a member?
 5. **Request lifecycle:** Can a player cancel a pending request? Can a declined player submit another request later? Do requests expire?
 6. **Private teams:** Should captains be able to invite people to private teams through a link/code, or should private teams remain accessible only to existing members and the captain?
 7. **Booking permissions:** Who is allowed to book for a team after accounts and memberships are introduced?
 8. **Phone-number visibility:** Should captain/player phone numbers be public, visible only to members, or hidden except where explicitly shared?
-9. **Notifications:** Confirm in-app notifications as the first channel; decide whether any SMS/WhatsApp/push channel is required later.
+9. **Notifications:** Confirm in-app notifications as the first channel; decide whether any SMS/WhatsApp/push channel is required later?
 
 ## 15. Delivery boundary
 
