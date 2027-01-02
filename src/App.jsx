@@ -124,7 +124,7 @@ export default function App() {
    }else setNotice('ما قدرنا نأكد الحجز. حاول تاني بعد شوية.');
    return;
   }
-  const booking={id:Date.now(),date,time,teamId:selectedTeam.id,teamName:selectedTeam.name,captain:selectedTeam.captain,captainPhone:'',contact:contact.trim(),status:'confirmed'};
+  const booking={id:Date.now(),date,time,teamId:selectedTeam.id,teamName:selectedTeam.name,captain:selectedTeam.captain,contact:contact.trim(),status:'confirmed'};
   setBookings(v=>[...v,{booking_date:date,time_slot:time}]);
   setConfirmed(booking);setContact('');setNotice('');setPage('confirmation');
  }
