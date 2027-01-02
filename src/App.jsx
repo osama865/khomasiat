@@ -139,7 +139,7 @@ export default function App() {
   try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));}catch(error){console.error(error);}
   setProfile(next);setLoginOpen(false);
  }
-  function editProfile(){setLoginForm({...profile,avatarId:profile?.avatarId||'black-bald'}||{name:'',phone:'',avatarId:'black-bald'});setLoginError('');setLoginStep('details');setLoginOpen(true);}
+  function editProfile(){setLoginForm(profile?{...profile,avatarId:profile.avatarId||'black-bald'}:{name:'',phone:'',avatarId:'black-bald'});setLoginError('');setLoginStep('details');setLoginOpen(true);}
 
  return <div className="public-app" dir="rtl">
   <header className="public-header"><button className="public-brand" onClick={home} aria-label="الرئيسية"><span className="brand-mark" aria-hidden="true">⚽</span><span><strong>حجز خماسيات</strong></span></button><div className="header-actions"><button className="header-link" onClick={()=>setPage('teams')}>الفرق الموجودة</button><button className="profile-chip" onClick={editProfile}>{profile?.name ? 'أهلاً، '+profile.name : 'دخول / تسجيل'}</button></div></header>
