@@ -193,7 +193,7 @@ The visitor journeys are now connected to a shared Supabase Postgres database.
 - A database unique index prevents more than one confirmed booking for the same date and time, including simultaneous booking attempts.
 - Public visitors can register teams and create bookings, but cannot update or delete existing records.
 - Public booking reads expose only the date and time columns; contact phone numbers and internal booking identifiers are not exposed through the public Data API.
-- Captain phone numbers remain visible on public team cards, matching the current team-discovery experience.
+- Captain phone numbers and player-name arrays are not publicly readable through the Data API; public discovery cards show only team name, captain name, and membership availability.
 
 The website uses a Supabase publishable key. Row Level Security and explicit table/column grants are enabled; a service-role or secret key must never be placed in browser code.
 
