@@ -72,7 +72,8 @@ Keep team registration straightforward. Collect:
 - Team name.
 - Captain name.
 - Captain phone number (required).
-- Player names (optional; allow any number of names).
+- Player names (optional; each player has a separate input, with add and remove controls and no fixed limit).
+- A «الكابتن أنا» checkbox. When selected, automatically fill the captain name and phone from the visitor's saved profile; the fields remain editable.
 
 The captain's phone number is required so the venue can contact the responsible person about the team and its booking. Validate the format at a basic level and display a helpful error if it is invalid.
 
@@ -206,7 +207,9 @@ A private management workflow for cancellations, edits, and administrative overs
 - [ ] New visitor can view the registered teams.
 - [ ] New visitor can open team registration.
 - [ ] Team registration requires team name, captain name, and captain phone number.
-- [ ] Player names are optional and not limited to ten.
+- [ ] Player names are optional, each in its own input, with simple add/remove controls and no fixed limit.
+- [ ] «الكابتن أنا» fills the captain name and phone from the saved visitor profile.
+- [ ] The captain name and phone can still be edited after autofill.
 - [ ] Invalid phone-number input produces a clear message.
 - [ ] Successful registration offers an immediate route to booking.
 - [ ] Newly registered team is already selected in the booking flow.
