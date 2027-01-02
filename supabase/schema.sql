@@ -68,7 +68,7 @@ create policy "Players can read their own join requests"
   on public.team_join_requests for select to authenticated
   using (
     player_id = (select auth.uid())
-    and coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+    and coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false)
   );
 
 create policy "Anonymous players can request open public teams"
