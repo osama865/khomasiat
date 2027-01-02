@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from './lib/supabaseClient';
 
-const TIMES = ['17:00','18:00','19:00','20:00','21:00','22:00','23:00'];
+const TIMES = Array.from({ length: 19 }, (_, index) => `${String(index + 5).padStart(2, '0')}:00`);
 const today = () => { const d = new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
 const formatDate = value => new Date(value + 'T12:00:00').toLocaleDateString('ar-SD',{weekday:'long',day:'numeric',month:'long'});
 
@@ -25,7 +25,7 @@ export default function App() {
  const [dataError,setDataError]=useState('');
 
  useEffect(()=>{
-  if(!supabase){setLoadingTeams(false);setDataError('إعدادات قاعدة البيانات ما مكتملة.');return;}
+  if(!supabase){setLoadingTeams(false);setDataError('الخدمة غير متاحة حالياً. حاول تحدّث الصفحة بعد شوية.');return;}
   let active=true;
   supabase.from('teams').select('id,name,captain,phone,players').order('created_at',{ascending:true})
    .then(({data,error})=>{
@@ -117,11 +117,11 @@ export default function App() {
   <main className="public-main">
    {(notice||dataError)&&<div className="notice" role="status"><span>{notice||dataError}</span><button onClick={()=>{setNotice('');setDataError('');}} aria-label="إغلاق">×</button></div>}
    {page==='home'&&<div className="public-page">
-    <section className="public-hero"><div className="public-hero-copy"><span className="welcome-kicker">يا مرحب بيك 👋</span><h1>جاهز للكورة؟</h1><p>احجز زمنك وتعال ألعب في ملعب الثغر.</p></div></section>
+    <section className="public-hero"><div className="public-hero-copy"><span className="welcome-kicker">يا مرحب بيك 👋</span><h1>جاهز للكورة؟</h1><p>احجز زمنك وتعال ألعب.</p></div></section>
     <section className="journey-options"><article className="journey-card"><span className="journey-icon">⚽</span><div><h2>عندك فريق ومسجّل معانا؟</h2><p>أختار فريقك واحجز الزمن المناسب.</p></div><button className="button button-primary" onClick={()=>openBooking()}>احجز لفريقك <span>←</span></button></article>
     <article className="journey-card"><span className="journey-icon">＋</span><div><h2>أول مرة تزورنا؟</h2><p>شوف الفرق الموجودة أو سجّل فريقك الجديد.</p></div><button className="button button-outline" onClick={()=>setPage('teams')}>استكشف الفرق <span>←</span></button></article></section>
-    <p className="hours-note">مواعيد اللعب: من ٥ مساءً إلى ١١ مساءً</p></div>}
-   {page==='teams'&&<div className="public-page narrow-page"><button className="back-link" onClick={home}>→ الرئيسية</button><div className="page-intro"><span className="eyebrow">أهلاً بيك في ملعب الثغر</span><h1>الفرق الموجودة</h1><p>شوف الفرق المسجّلة، ولو داير تكوّن فريقك سجّله هنا.</p></div>
+    <p className="hours-note">مواعيد اللعب: من ٥ صباحاً إلى ١١ مساءً</p></div>}
+   {page==='teams'&&<div className="public-page narrow-page"><button className="back-link" onClick={home}>→ الرئيسية</button><div className="page-intro"><span className="eyebrow">أهلاً بيك في خماسيات</span><h1>الفرق الموجودة</h1><p>شوف الفرق المسجّلة، ولو داير تكوّن فريقك سجّله هنا.</p></div>
     {loadingTeams?<GoalLoader label="جاري تحميل الفرق..." />:teams.length?<div className="public-team-list">{teams.map(t=><article className="public-team-card" key={t.id}><div className="team-avatar">{t.name.slice(0,1)}</div><div className="team-info"><strong>{t.name}</strong><small>الكابتن: {t.captain}</small>{t.phone&&<a className="captain-phone" href={'tel:'+t.phone} dir="ltr">{t.phone}</a>}<div className="player-chips">{t.players?.length?t.players.map((p,i)=><span key={i}>{p}</span>):<span>لم تتم إضافة اللاعبين بعد</span>}</div></div></article>)}</div>:<div className="empty-state"><strong>لسه ما في فرق مسجّلة</strong><p>كون فريقك وسجّله عشان تبدأ.</p></div>}
     <div className="page-action"><button className="button button-primary full-width" onClick={()=>{setNotice('');setPage('register');}}>سجّل فريقك</button><button className="text-button" onClick={()=>openBooking()}>عندك فريق مسجّل؟ احجز مباشرة</button></div></div>}
    {page==='register'&&<div className="public-page narrow-page"><button className="back-link" onClick={()=>setPage('teams')}>→ الفرق الموجودة</button><div className="page-intro"><span className="eyebrow">فريق جديد</span><h1>سجّل فريقك</h1><p>أدخل بيانات الفريق والكابتن، وبعدها تقدر تحجز الزمن المناسب مباشرة.</p></div>
@@ -129,9 +129,9 @@ export default function App() {
    {page==='booking'&&<div className="public-page narrow-page"><button className="back-link" onClick={home}>→ الرئيسية</button><div className="page-intro"><span className="eyebrow">حجز زمن الملعب</span><h1>احجز لفريقك</h1><p>اختار فريقك واليوم والزمن المتاح.</p></div>
     {!loadingTeams&&!teams.length?<div className="empty-state"><strong>مافي فرق مسجّلة لسه</strong><p>سجّل فريقك أول عشان تقدر تحجز.</p><button className="button button-primary" onClick={()=>setPage('register')}>سجّل فريقك</button></div>:<form className="panel public-form" onSubmit={submitBooking}><label>الفريق<select value={teamId} onChange={e=>setTeamId(e.target.value)} required><option value="" disabled>اختار فريقك</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><label>اليوم<input type="date" min={today()} value={date} onChange={e=>setDate(e.target.value)} required/></label><div className="field-label">اختار الزمن</div><div className="time-grid">{TIMES.map(t=><button type="button" key={t} disabled={loadingSlots||occupied.has(t)} className={time===t?'time-option selected':'time-option'} onClick={()=>setTime(t)}>{t}{occupied.has(t)&&<small>محجوز</small>}</button>)}</div>{!loadingSlots&&!available.length&&<p className="inline-help">كل الأزمنة محجوزة في اليوم ده. اختار يوم تاني.</p>}{loadingSlots&&<GoalLoader label="جاري التحقق من الأزمنة..." />}<label>رقم تلفون للتواصل <span className="optional-label">اختياري</span><input type="tel" inputMode="tel" value={contact} onChange={e=>setContact(e.target.value)} placeholder="رقم نتواصل معاك عليه"/></label>
     {selectedTeam&&<div className="booking-summary"><span>ملخص الحجز</span><strong>{selectedTeam.name}</strong><small>{formatDate(date)} · {time||'اختار الزمن'}</small><small>الكابتن: {selectedTeam.captain}{selectedTeam.phone?' · '+selectedTeam.phone:''}</small></div>}
-    <button className="button button-primary full-width" type="submit" disabled={!selectedTeam||!time||!available.length||loadingSlots}>أكد الحجز <span>←</span></button><p className="form-footnote">الفرق والحجوزات محفوظة في قاعدة بيانات مشتركة، والأزمنة المحجوزة بتتحدّث تلقائياً.</p></form>}</div>}
-   {page==='confirmation'&&confirmed&&<div className="public-page narrow-page confirmation-page"><div className="confirmation-mark">✓</div><span className="eyebrow">تم تسجيل الحجز</span><h1>تمام، حجز فريقك اتسجّل.</h1><p>مستنينكم في ملعب الثغر. دي تفاصيل حجزكم:</p><div className="panel confirmation-details"><div><small>الفريق</small><strong>{confirmed.teamName}</strong></div><div><small>اليوم</small><strong>{formatDate(confirmed.date)}</strong></div><div><small>الزمن</small><strong dir="ltr">{confirmed.time}</strong></div></div><button className="button button-primary full-width" onClick={home}>العودة للرئيسية</button><button className="text-button" onClick={()=>openBooking(confirmed.teamId)}>احجز زمن تاني لنفس الفريق</button></div>}
+    <button className="button button-primary full-width" type="submit" disabled={!selectedTeam||!time||!available.length||loadingSlots}>أكد الحجز <span>←</span></button></form>}</div>}
+   {page==='confirmation'&&confirmed&&<div className="public-page narrow-page confirmation-page"><div className="confirmation-mark">✓</div><span className="eyebrow">تم تسجيل الحجز</span><h1>تمام، حجز فريقك اتسجّل.</h1><p>مستنينكم. دي تفاصيل حجزكم:</p><div className="panel confirmation-details"><div><small>الفريق</small><strong>{confirmed.teamName}</strong></div><div><small>اليوم</small><strong>{formatDate(confirmed.date)}</strong></div><div><small>الزمن</small><strong dir="ltr">{confirmed.time}</strong></div></div><button className="button button-primary full-width" onClick={home}>العودة للرئيسية</button><button className="text-button" onClick={()=>openBooking(confirmed.teamId)}>احجز زمن تاني لنفس الفريق</button></div>}
   </main>
-  <footer className="public-footer"><span>حجز خماسيات</span><span>الفرق والحجوزات محفوظة في قاعدة بيانات مشتركة</span></footer>
+  <footer className="public-footer"><span>حجز خماسيات</span></footer>
  </div>;
 }
