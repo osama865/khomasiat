@@ -39,6 +39,8 @@ Never place a Supabase secret or service-role key in frontend environment variab
 | `phone` | Captain's contact number |
 | `players` | Optional player names |
 | `created_at` | Registration timestamp |
+| `visibility` | `public` or `private`; defaults to `public` |
+| `join_status` | `open` or `locked`; defaults to `open` |
 
 ### `bookings`
 
@@ -57,7 +59,9 @@ A partial unique index on `(booking_date, time_slot)` for confirmed bookings pre
 ## 4. Public access and security
 
 - Row Level Security is enabled on both tables.
-- Anonymous visitors can read registered teams and register a team.
+- Anonymous visitors can read public teams only; Row Level Security excludes private teams.
+- Anonymous visitors can register public teams with the default `open` membership status. Public clients cannot create private or locked teams.
+- Public team discovery displays the team name, captain name, and membership availability. It does not display captain phone numbers or individual player names on the discovery card.
 - Anonymous visitors can read only the booking date/time columns needed to display availability.
 - Anonymous visitors can create bookings but cannot update or delete teams or bookings.
 - Booking contact numbers and booking IDs are not granted to the public Data API.
