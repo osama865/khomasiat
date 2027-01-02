@@ -2,7 +2,7 @@
 
 **Project:** حجز خماسيات  
 **Document type:** Product roadmap and implementation specification  
-**Status:** Stage 1 implemented; Stage 2 (Player Join Requests) implemented on the current feature branch; Stages 3–4 remain future work
+**Status:** Stages 1–2 implemented on the current feature branch; preview/browser verification remains pending; Stages 3–4 remain future work
 
 ## 1. Purpose and delivery order
 
@@ -209,6 +209,8 @@ Nine clearly marked demonstration teams are seeded in the connected database so 
 
 Stage 1 (Team Discovery) and Stage 2 (Player Join Requests) have been implemented on the current feature branch. Stage 3 and Stage 4 remain future work and must not be represented as implemented until their respective acceptance criteria have been verified.
 
-Stage 2 depends on Supabase Anonymous Sign-Ins being enabled in the project's Auth provider settings. This setting must be confirmed in the preview/browser test before the stage is considered fully verified.
+Stage 2 depends on Supabase Anonymous Sign-Ins being enabled in the project's Auth provider settings (Dashboard → Authentication → Providers → Anonymous Sign-Ins). This setting must be confirmed in the preview/browser test before the stage is considered fully verified.
+
+The Stage 2 checkboxes above record the implemented code and database controls. They do not mean that the browser flow has passed end-to-end testing.
 
 The existing booking flow, team registration, and profile experience must continue to work throughout the staged delivery.
