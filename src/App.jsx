@@ -30,23 +30,17 @@ export default function App() {
  const [loadingTeams,setLoadingTeams]=useState(true);
  const [loadingSlots,setLoadingSlots]=useState(true);
  const [dataError,setDataError]=useState('');
- const [profile,setProfile]=useState(null);
+ const [profile,setProfile]=useState(()=>{
+  try {
+   const saved=localStorage.getItem('khomasiat.profile');
+   const parsed=saved?JSON.parse(saved):null;
+   return parsed?.name&&parsed?.phone?parsed:null;
+  } catch { return null; }
+ });
  const [welcomeName,setWelcomeName]=useState('');
  const [welcomePhone,setWelcomePhone]=useState('');
  const [welcomeError,setWelcomeError]=useState('');
  const [savingProfile,setSavingProfile]=useState(false);
-
- useEffect(()=>{
-  try {
-   const saved=localStorage.getItem('khomasiat.profile');
-   if(saved){
-    const parsed=JSON.parse(saved);
-    if(parsed?.name && parsed?.phone) setProfile(parsed);
-   }
-  } catch(error) {
-   console.warn('Could not restore the local player profile.',error);
-  }
- },[]);
 
  useEffect(()=>{
   if(!supabase){setLoadingTeams(false);setDataError('الخدمة غير متاحة حالياً. حاول تحدّث الصفحة بعد شوية.');return;}
