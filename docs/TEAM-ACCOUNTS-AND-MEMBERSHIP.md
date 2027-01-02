@@ -231,7 +231,7 @@ A phone number is personal contact information.
 - Notification content should not reveal private team information to unauthorised users.
 - Account and membership data should be protected with narrowly scoped database policies.
 
-The current website displays captain phone numbers on public team cards. Account introduction is an opportunity to review whether that should remain public, be optional, or be visible only in specific contexts. This needs a product decision before implementation.
+The earlier public MVP displayed captain phone numbers on team cards. Stage 1 discovery now hides captain phone numbers and player-name arrays from public Data API reads and displays only the team name, captain name, and membership availability. The phone remains stored for operational contact, but public visibility is not enabled.
 
 ## 12. User avatars
 
