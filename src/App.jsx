@@ -41,7 +41,7 @@ export default function App() {
  useEffect(()=>{
   if(!supabase){setLoadingTeams(false);setDataError('الخدمة غير متاحة حالياً. حاول تحدّث الصفحة بعد شوية.');return;}
   let active=true;
-  supabase.from('teams').select('id,name,captain,phone,players,visibility,join_status').eq('visibility','public').order('created_at',{ascending:true})
+  supabase.from('teams').select('id,name,captain,visibility,join_status').eq('visibility','public').order('created_at',{ascending:true})
    .then(({data,error})=>{
     if(!active)return;
     if(error){setDataError('ما قدرنا نحمّل الفرق. حاول تحدّث الصفحة.');console.error(error);}
@@ -99,7 +99,7 @@ export default function App() {
   if(!/^[+0-9()\s-]{9,18}$/.test(phone))return setNotice('راجع رقم تلفون الكابتن وأكتبه بصورة صحيحة.');
   const players=newTeam.players.map(x=>x.trim()).filter(Boolean);
   setNotice('');
-  const {data,error}=await supabase.from('teams').insert({name,captain,phone,players}).select('id,name,captain,phone,players,visibility,join_status').single();
+  const {data,error}=await supabase.from('teams').insert({name,captain,phone,players}).select('id,name,captain,visibility,join_status').single();
   if(error){console.error(error);setNotice('ما قدرنا نسجّل الفريق. راجع البيانات وحاول تاني.');return;}
   setTeams(v=>[...v,data]);
   setTeamId(String(data.id));
@@ -124,7 +124,7 @@ export default function App() {
    }else setNotice('ما قدرنا نأكد الحجز. حاول تاني بعد شوية.');
    return;
   }
-  const booking={id:Date.now(),date,time,teamId:selectedTeam.id,teamName:selectedTeam.name,captain:selectedTeam.captain,captainPhone:selectedTeam.phone||'',contact:contact.trim(),status:'confirmed'};
+  const booking={id:Date.now(),date,time,teamId:selectedTeam.id,teamName:selectedTeam.name,captain:selectedTeam.captain,captainPhone:'',contact:contact.trim(),status:'confirmed'};
   setBookings(v=>[...v,{booking_date:date,time_slot:time}]);
   setConfirmed(booking);setContact('');setNotice('');setPage('confirmation');
  }
@@ -163,7 +163,7 @@ export default function App() {
     <form className="panel public-form" onSubmit={saveTeam}><label>اسم الفريق<input value={newTeam.name} onChange={e=>setNewTeam({...newTeam,name:e.target.value})} placeholder="مثال: فريق الأصدقاء" required/></label><div className="captain-field-group"><label>اسم الكابتن<input value={newTeam.captain} onChange={e=>setNewTeam({...newTeam,captain:e.target.value})} placeholder="اسم الكابتن" required/></label><label>رقم تلفون الكابتن<input type="tel" inputMode="tel" autoComplete="tel" value={newTeam.phone} onChange={e=>setNewTeam({...newTeam,phone:e.target.value})} placeholder="مثال: 09XXXXXXXX أو +249..." minLength={9} maxLength={18} required/></label><label className="captain-self-check"><input type="checkbox" checked={captainIsMe} onChange={e=>{const checked=e.target.checked;setCaptainIsMe(checked);setNewTeam(current=>({...current,captain:checked?(profile?.name||''):'',phone:checked?(profile?.phone||''):''}));}}/><span>الكابتن أنا</span></label></div><small className="field-hint">رقم شغال عشان نتواصل مع الكابتن بخصوص الحجز.</small><div className="player-fields"><div className="player-fields-heading"><span>أسماء اللاعبين <small className="optional-label">اختياري</small></span><small className="field-hint">أضف اسم كل لاعب في خانة منفصلة.</small></div>{newTeam.players.map((player,index)=><div className="player-name-row" key={index}><input aria-label={`اسم اللاعب ${index+1}`} value={player} onChange={e=>setNewTeam(current=>({...current,players:current.players.map((name,i)=>i===index?e.target.value:name)}))} placeholder={`اسم اللاعب ${index+1}`}/>{newTeam.players.length>1&&<button type="button" className="remove-player-button" onClick={()=>setNewTeam(current=>({...current,players:current.players.filter((_,i)=>i!==index)}))} aria-label="حذف اسم اللاعب">×</button>}</div>)}<button type="button" className="add-player-button" onClick={()=>setNewTeam(current=>({...current,players:[...current.players,'']}))}>＋ أضف لاعباً آخر</button></div><button className="button button-primary full-width" type="submit">احفظ الفريق وواصل للحجز <span>←</span></button></form></div>}
    {page==='booking'&&<div className="public-page narrow-page"><button className="back-link" onClick={home}>→ الرئيسية</button><div className="page-intro"><span className="eyebrow">حجز زمن الملعب</span><h1>احجز لفريقك</h1><p>اختار فريقك واليوم والزمن المتاح.</p></div>
     {!loadingTeams&&!teams.length?<div className="empty-state"><strong>مافي فرق مسجّلة لسه</strong><p>سجّل فريقك أول عشان تقدر تحجز.</p><button className="button button-primary" onClick={()=>setPage('register')}>سجّل فريقك</button></div>:<form className="panel public-form" onSubmit={submitBooking}><label>الفريق<select value={teamId} onChange={e=>setTeamId(e.target.value)} required><option value="" disabled>اختار فريقك</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><label>اليوم<input type="date" min={today()} value={date} onChange={e=>setDate(e.target.value)} required/></label><div className="field-label">اختار الزمن</div><div className="time-grid">{TIMES.map(t=><button type="button" key={t} disabled={loadingSlots||occupied.has(t)} className={time===t?'time-option selected':'time-option'} onClick={()=>setTime(t)}>{t}{occupied.has(t)&&<small>محجوز</small>}</button>)}</div>{!loadingSlots&&!available.length&&<p className="inline-help">كل الأزمنة محجوزة في اليوم ده. اختار يوم تاني.</p>}{loadingSlots&&<GoalLoader label="جاري التحقق من الأزمنة..." />}<label>رقم تلفون للتواصل <span className="optional-label">اختياري</span><input type="tel" inputMode="tel" value={contact} onChange={e=>setContact(e.target.value)} placeholder="رقم نتواصل معاك عليه"/></label>
-    {selectedTeam&&<div className="booking-summary"><span>ملخص الحجز</span><strong>{selectedTeam.name}</strong><small>{formatDate(date)} · {time||'اختار الزمن'}</small><small>الكابتن: {selectedTeam.captain}{selectedTeam.phone?' · '+selectedTeam.phone:''}</small></div>}
+    {selectedTeam&&<div className="booking-summary"><span>ملخص الحجز</span><strong>{selectedTeam.name}</strong><small>{formatDate(date)} · {time||'اختار الزمن'}</small><small>الكابتن: {selectedTeam.captain}</small></div>}
     <button className="button button-primary full-width" type="submit" disabled={!selectedTeam||!time||!available.length||loadingSlots}>أكد الحجز <span>←</span></button></form>}</div>}
    {page==='confirmation'&&confirmed&&<div className="public-page narrow-page confirmation-page"><div className="confirmation-mark">✓</div><span className="eyebrow">تم تسجيل الحجز</span><h1>تمام، حجز فريقك اتسجّل.</h1><p>مستنينكم. دي تفاصيل حجزكم:</p><div className="panel confirmation-details"><div><small>الفريق</small><strong>{confirmed.teamName}</strong></div><div><small>اليوم</small><strong>{formatDate(confirmed.date)}</strong></div><div><small>الزمن</small><strong dir="ltr">{confirmed.time}</strong></div></div><button className="button button-primary full-width" onClick={home}>العودة للرئيسية</button><button className="text-button" onClick={()=>openBooking(confirmed.teamId)}>احجز زمن تاني لنفس الفريق</button></div>}
   </main>
