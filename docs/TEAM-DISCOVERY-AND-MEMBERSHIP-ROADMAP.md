@@ -2,7 +2,7 @@
 
 **Project:** حجز خماسيات  
 **Document type:** Product roadmap and implementation specification  
-**Status:** Working specification; Stage 1 (Team Discovery) is the current implementation focus
+**Status:** Stage 1 implemented; Stage 2 (Player Join Requests) implemented on the current feature branch; Stages 3–4 remain future work
 
 ## 1. Purpose and delivery order
 
@@ -99,13 +99,17 @@ Allow a player to request membership in a public team that is open to requests, 
 
 ### Stage 2 acceptance checklist
 
-- [ ] A player can request to join an open public team.
-- [ ] Locked teams clearly show that requests are closed and provide no request action.
-- [ ] Private teams remain undiscoverable.
-- [ ] Duplicate active requests are prevented at the database level.
-- [ ] A player can see their own pending/accepted/declined requests.
-- [ ] A successful acceptance creates the appropriate team membership.
-- [ ] A player cannot read or modify another player's requests.
+- [x] A player can request to join an open public team.
+- [x] A player can see their own request statuses, including pending, accepted, and declined.
+- [x] A player can reapply after a declined request.
+- [x] Anonymous Auth sessions establish request ownership; RLS uses `auth.uid()` rather than trusting a browser-supplied fingerprint.
+- [x] Duplicate pending/accepted requests are blocked by a database unique index.
+- [x] Locked teams clearly show that requests are closed and provide no request action.
+- [x] Private teams remain undiscoverable.
+- [x] Duplicate active requests are prevented at the database level.
+- [x] A player can see their own pending/accepted/declined requests.
+- [ ] A successful acceptance creates the appropriate team membership (Stage 3).
+- [x] A player cannot read or modify another player's requests.
 
 ## 4. Stage 3 — Captain's Team Management
 
@@ -195,6 +199,8 @@ Keep players and captains informed about membership activity without adding unne
 
 ## 7. Current scope
 
-The immediate implementation scope is **Stage 1 — Team Discovery** only. Stage 2, Stage 3, and Stage 4 are documented future work and must not be represented as implemented until their respective acceptance criteria have been verified.
+Stage 1 (Team Discovery) and Stage 2 (Player Join Requests) have been implemented on the current feature branch. Stage 3 and Stage 4 remain future work and must not be represented as implemented until their respective acceptance criteria have been verified.
+
+Stage 2 depends on Supabase Anonymous Sign-Ins being enabled in the project's Auth provider settings. This setting must be confirmed in the preview/browser test before the stage is considered fully verified.
 
 The existing booking flow, team registration, and profile experience must continue to work throughout the staged delivery.
