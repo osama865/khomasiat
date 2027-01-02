@@ -1,6 +1,6 @@
 # User Journeys & UX Requirements
 
-**Project:** ملعب الثغر — شندي  
+**Project:** حجز خماسيات  
 **Document type:** Product / UX requirements  
 **Status:** Working specification for implementation
 
@@ -45,9 +45,9 @@ The homepage is the main decision point. It should introduce the venue briefly a
 - This leads to the teams discovery / registration area.
 
 Suggested landing-page content:
-- Venue name: «ملعب الثغر • شندي»
+- Brand name: «حجز خماسيات»
 - Main heading: «جاهز للكورة؟»
-- Supporting line: «احجز زمنك وتعال ألعب في ملعب الثغر.»
+- Supporting line: «احجز زمنك وتعال ألعب.»
 - A concise indication of the playing hours, where accurate.
 
 Do not overload the landing page with administrative statistics or secondary information. The two actions should be visually prominent.
@@ -116,7 +116,7 @@ Show registered teams in a simple selector or list.
 - When the date changes, update the availability display for that date.
 - If the previously selected time is unavailable on the newly selected date, select a valid available time or ask the visitor to choose another.
 
-The current prototype time slots are 17:00 through 23:00. Treat these as configurable product data rather than wording that should be duplicated throughout the interface.
+The current playing hours are 05:00 through 23:00, with hourly slots. Treat these as configurable product data rather than wording that should be duplicated throughout the interface.
 
 ### Step B4 — Review and confirm
 
@@ -232,4 +232,4 @@ A private management workflow for cancellations, edits, and administrative overs
 
 Use this document as the reference when changing the homepage, team registration, booking form, and confirmation states. Keep the implementation aligned with the existing React + Vite structure and current visual direction.
 
-Supabase is the shared backend for teams and bookings. Keep public visitor journeys free of sign-in requirements. Any future private management interface must use a separate authenticated access model and narrowly scoped permissions. SMS verification, payments, and automated notifications remain separate future features.
+A shared backend stores teams and bookings. Keep public visitor journeys free of sign-in requirements. Any future private management interface must use a separate authenticated access model and narrowly scoped permissions. SMS verification, payments, and automated notifications remain separate future features.
