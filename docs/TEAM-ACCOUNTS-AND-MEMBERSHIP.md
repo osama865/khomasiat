@@ -8,32 +8,38 @@
 
 Define the next product layer for team management:
 
-- Introduce simple accounts with two account types: **Captain** and **Player**.
-- Give captains control over their team's discoverability and whether it accepts membership requests.
+- Introduce lightweight user accounts identified by a name and phone number.
+- Assign **Captain** and **Player** roles per team membership, not as mutually exclusive global account types.
+- Give captains control over each team's discoverability and whether it accepts membership requests.
 - Let players search for teams and request to join.
+- Introduce simple, customisable 3D avatars.
 - Introduce a basic notification system so users can follow important events.
 
 The aim is to add these capabilities without making the booking experience feel like a complicated social network or administration dashboard.
 
 ## 2. Important account model clarification
 
-Accounts are intentionally lightweight. The proposed account information is:
+Accounts are intentionally lightweight. The proposed account profile contains:
 
 - Name.
 - Phone number.
-- Account type: Captain or Player.
+- A user-selected 3D avatar.
 
-There are no conventional username/password credentials in this proposed model.
+There are no conventional username/password credentials in this proposed model. Captain and Player are **team-specific roles**, not mutually exclusive global account types. A person may be a captain in one team and a player in another, and may participate in multiple teams.
 
-**A name and phone number are profile information, not proof of identity.** Unless the phone number is verified or another trusted ownership process is introduced, a person could enter someone else's name and number or claim to be a team's captain. The application must not treat an unverified name/number match as secure authentication or use it alone to grant captain privileges.
+### Browser fingerprinting and account recognition
 
-Before implementation, the project must decide how a user proves control of an account and how existing teams/captains are claimed. A phone OTP is one possible approach, but it is not assumed to be approved or included in this specification. Until a trusted ownership mechanism exists, captain-only actions must not be exposed as securely protected.
+The proposed approach is to use browser fingerprinting to help recognise a returning browser/account without asking users to create a conventional password. This is recorded as a product direction, but a browser fingerprint is not a stable or secret credential: it can change when browser settings, devices, or software change, and it can be imitated or shared. It can also create privacy and consent considerations.
+
+A fingerprint can be used as a device-recognition or risk signal, but **must not be the sole proof of account ownership or the only protection for captain privileges**. If a fingerprint changes, the user may be unable to recover the account; if it is copied or spoofed, another person may impersonate the user. Before implementation, define a recovery and re-association process and an additional trusted way to approve sensitive captain actions or account ownership. This document does not assume OTP or passwords are approved.
+
+Existing teams also need a controlled initial claiming/assignment process so the first account associated with a team cannot simply claim captain privileges by entering a matching name or phone number.
 
 ## 3. Account types
 
 ### 3.1 Captain
 
-A Captain account represents the person responsible for managing a team.
+A user acting as a Captain is assigned responsibility for managing a particular team.
 
 Expected capabilities:
 
@@ -44,11 +50,11 @@ Expected capabilities:
 - Accept or decline join requests.
 - Receive notifications about membership activity and relevant team events.
 
-A captain's privileges apply only to teams they are legitimately associated with as captain. A player must not be able to edit another team's settings or decide its membership.
+A user's Captain or Player role is evaluated separately for each team. The same user can captain Team A, play for Team B, and captain or play for additional teams. Captain privileges apply only to teams for which the user has an explicitly assigned captain membership. A player role in one team does not grant captain privileges in another.
 
 ### 3.2 Player
 
-A Player account represents an individual looking to play with a team.
+A user acting as a Player is a member of a particular team without captain privileges for that team.
 
 Expected capabilities:
 
@@ -59,7 +65,7 @@ Expected capabilities:
 - Receive notifications about their requests and membership decisions.
 - View the teams they have successfully joined.
 
-Players do not have captain-only controls unless they are separately assigned a Captain role through an approved process.
+A user can be a Player in one team and a Captain in another at the same time. Captain controls are available only in the context of teams where that user has the Captain role.
 
 ## 4. Team visibility: Public and Private
 
@@ -198,7 +204,8 @@ The current public booking journey must remain straightforward.
 
 The implementation will likely need separate records for:
 
-- User profiles/accounts.
+- User profiles/accounts, including avatar selection/configuration.
+- Team memberships with a role per user-team relationship (Captain or Player).
 - Team-to-captain ownership or captain assignment.
 - Team membership.
 - Join requests and their status/history.
@@ -228,7 +235,23 @@ A phone number is personal contact information.
 
 The current website displays captain phone numbers on public team cards. Account introduction is an opportunity to review whether that should remain public, be optional, or be visible only in specific contexts. This needs a product decision before implementation.
 
-## 12. UX principles
+## 12. User avatars
+
+Users should be able to represent themselves with simple, stylised 3D avatars rather than needing to upload a personal photograph.
+
+Initial direction:
+
+- Provide a curated set of 3D avatar styles or a simple avatar customisation experience.
+- Let users choose an avatar that resembles them through supported appearance options.
+- Keep the visual style consistent across all avatars so they feel like one coherent product feature.
+- Show the user's avatar in relevant places such as team member lists, player profiles, join requests, and notifications where appropriate.
+- Keep avatar selection optional and provide a sensible default avatar.
+- Store an avatar selection/configuration reference with the user's account so it persists across devices.
+- Avoid requiring users to upload images or provide additional personal information to create an avatar.
+
+The exact avatar builder, available options, rendering technology, and whether avatars are static 3D renders or interactive 3D models remain design decisions. The requirement is for simple 3D-style avatars that users can customise to resemble themselves, not realistic biometric likeness or facial recognition.
+
+## 13. UX principles
 
 - Keep account creation short: name and phone number, with only essential additional steps.
 - Clearly distinguish Captain and Player without introducing unnecessary complexity.
@@ -241,33 +264,37 @@ The current website displays captain phone numbers on public team cards. Account
 - Prioritise mobile layouts and natural Sudanese Arabic wording.
 - Preserve the existing direct booking experience.
 
-## 13. Decisions required before implementation
+## 14. Decisions required before implementation
 
 The following points are intentionally unresolved; they should be agreed before database and UI implementation.
 
-1. **Identity and account access:** How does a user prove control of a name/phone account without a password? Is phone OTP approved, or is another trusted process required?
-2. **Captain assignment:** How are existing teams and their current captains linked to the first Captain accounts? Who can create or transfer captain ownership?
-3. **Account uniqueness:** Can one phone number have only one account? Can one person have both Captain and Player capabilities, or must they choose one account type?
-4. **Team ownership:** Can a captain manage multiple teams? Can a team have more than one captain?
+1. **Identity and account recovery:** What additional trusted process, if any, should support browser fingerprint recognition and protect sensitive captain actions? How can a user recover access after changing or losing a browser/device?
+2. **Captain assignment:** How are existing teams and their current captains linked to the first accounts? Who can create or transfer captain membership?
+3. **Account uniqueness:** Can one phone number have only one account? How are duplicate profiles or shared phone numbers handled?
+4. **Team roles:** Can a team have more than one captain, or exactly one? (A user can already hold different roles across different teams.)
 5. **Membership rules:** Can a player belong to multiple teams? Can a player leave a team? Can a captain remove a member?
-6. **Request lifecycle:** Can a player cancel a pending request? Can a declined player submit another request later? Do requests expire?
-7. **Private teams:** Should captains be able to invite people to private teams through a link/code, or should private teams remain accessible only to existing members and the captain?
-8. **Booking permissions:** Who is allowed to book for a team after accounts and memberships are introduced?
-9. **Phone-number visibility:** Should captain/player phone numbers be public, visible only to members, or hidden except where explicitly shared?
-10. **Notifications:** Confirm in-app notifications as the first channel; decide whether any SMS/WhatsApp/push channel is required later.
+6. **Avatar design:** Which avatar parts and appearance options should be customisable? Should users choose from preset 3D characters, customise them, or both? Should avatars be rendered in a consistent style and be visible in team/member views?
+7. **Request lifecycle:** Can a player cancel a pending request? Can a declined player submit another request later? Do requests expire?
+8. **Private teams:** Should captains be able to invite people to private teams through a link/code, or should private teams remain accessible only to existing members and the captain?
+9. **Booking permissions:** Who is allowed to book for a team after accounts and memberships are introduced?
+10. **Phone-number visibility:** Should captain/player phone numbers be public, visible only to members, or hidden except where explicitly shared?
+11. **Notifications:** Confirm in-app notifications as the first channel; decide whether any SMS/WhatsApp/push channel is required later.
 
-## 14. Delivery boundary
+## 15. Delivery boundary
 
 This document records the intended product behaviour and the unresolved decisions. It does not authorise or describe a completed implementation.
 
 No account system, team privacy controls, team search, join-request workflow, or notification system has been implemented by this document. The existing booking system remains the current working product until these requirements are reviewed and implementation is separately started.
 
-## 15. Acceptance checklist
+## 16. Acceptance checklist
 
 ### Accounts and permissions
-- [ ] Captain and Player account types are defined and can be safely associated with users.
-- [ ] Account ownership is verified through an approved mechanism.
+- [ ] Lightweight user profiles store name, phone number, and avatar configuration.
+- [ ] Browser fingerprinting is used only within the agreed device-recognition/security design and is not treated as sole authentication.
+- [ ] Account recovery and sensitive-action protection are defined.
 - [ ] Existing teams can be safely assigned to their legitimate captains.
+- [ ] Captain and Player roles are stored per team membership.
+- [ ] A user can captain one team and play in another, and can belong to multiple teams.
 - [ ] Captain-only actions are enforced by backend permissions.
 
 ### Privacy and team settings
@@ -284,6 +311,12 @@ No account system, team privacy controls, team search, join-request workflow, or
 - [ ] Duplicate active requests are prevented.
 - [ ] Captains can review and decide requests for their own teams only.
 - [ ] Players can see their request status and resulting membership.
+
+### Avatars
+- [ ] Users can choose and customise a simple 3D avatar.
+- [ ] Avatar selection persists across devices.
+- [ ] A default avatar is available.
+- [ ] Avatars appear consistently in relevant team and membership views.
 
 ### Notifications
 - [ ] Captains are notified about new join requests.
