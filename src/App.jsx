@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from './lib/supabaseClient';
+import { getBrowserFingerprint } from './lib/browserFingerprint';
 
 const PROFILE_KEY = 'khomasiat-player-profile';
 const readProfile = () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch { return null; } };
@@ -29,6 +30,23 @@ export default function App() {
  const [loadingTeams,setLoadingTeams]=useState(true);
  const [loadingSlots,setLoadingSlots]=useState(true);
  const [dataError,setDataError]=useState('');
+ const [profile,setProfile]=useState(null);
+ const [welcomeName,setWelcomeName]=useState('');
+ const [welcomePhone,setWelcomePhone]=useState('');
+ const [welcomeError,setWelcomeError]=useState('');
+ const [savingProfile,setSavingProfile]=useState(false);
+
+ useEffect(()=>{
+  try {
+   const saved=localStorage.getItem('khomasiat.profile');
+   if(saved){
+    const parsed=JSON.parse(saved);
+    if(parsed?.name && parsed?.phone) setProfile(parsed);
+   }
+  } catch(error) {
+   console.warn('Could not restore the local player profile.',error);
+  }
+ },[]);
 
  useEffect(()=>{
   if(!supabase){setLoadingTeams(false);setDataError('الخدمة غير متاحة حالياً. حاول تحدّث الصفحة بعد شوية.');return;}
@@ -116,6 +134,22 @@ export default function App() {
   setBookings(v=>[...v,{booking_date:date,time_slot:time}]);
   setConfirmed(booking);setContact('');setNotice('');setPage('confirmation');
  }
+ async function saveWelcomeProfile(e){
+  e.preventDefault();
+  const name=welcomeName.trim(),phone=welcomePhone.trim();
+  if(!name)return setWelcomeError('أكتب اسمك عشان نرحّب بيك.');
+  if(!/^[+0-9()\\s-]{9,18}$/.test(phone))return setWelcomeError('راجع رقم تلفونك وأكتبه بصورة صحيحة.');
+  setSavingProfile(true);setWelcomeError('');
+  let fingerprint='';
+  try { fingerprint=await getBrowserFingerprint(); } catch(error) { console.warn('Fingerprint unavailable.',error); }
+  const nextProfile={name,phone,avatarId:'black-bald',fingerprint};
+  try {
+   localStorage.setItem('khomasiat.profile',JSON.stringify(nextProfile));
+   setProfile(nextProfile);
+  } catch(error) {
+   setWelcomeError('ما قدرنا نحفظ بياناتك في الجهاز. جرّب تاني.');
+  } finally { setSavingProfile(false); }
+ }
  function home(){setNotice('');setPage('home');}
  function saveProfile(e){e.preventDefault();const name=loginForm.name.trim(),phone=loginForm.phone.trim();if(name.length<2){setLoginError('أكتب اسمك عشان نرحّب بيك.');return;}if(!/^[+0-9()\\s-]{9,18}$/.test(phone)){setLoginError('أكتب رقم تلفون صحيح.');return;}const next={name,phone};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));}catch(error){console.error(error);}setProfile(next);setLoginError('');setLoginOpen(false);}
  function editProfile(){setLoginForm(profile||{name:'',phone:''});setLoginError('');setLoginOpen(true);}
@@ -123,6 +157,21 @@ export default function App() {
  return <div className="public-app" dir="rtl">
   <header className="public-header"><button className="public-brand" onClick={home} aria-label="الرئيسية"><span className="brand-mark" aria-hidden="true">⚽</span><span><strong>حجز خماسيات</strong></span></button><div className="header-actions"><button className="header-link" onClick={()=>setPage('teams')}>الفرق الموجودة</button><button className="profile-chip" onClick={editProfile}>{profile?.name ? 'أهلاً، '+profile.name : 'دخول / تسجيل'}</button></div></header>
   <main className="public-main">
+   {!profile&&<div className="welcome-modal-backdrop">
+    <section className="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+     <div className="welcome-modal-art"><GoalLoader label="الكورة بتناديك..."/></div>
+     <span className="welcome-modal-kicker">حجز خماسيات · أهلاً وسهلاً</span>
+     <h1 id="welcome-title">يا مرحب بيك في الملعب! 👋</h1>
+     <p className="welcome-modal-copy">خلينا نتعرّف عليك. أدخل اسمك ورقم تلفونك ونجهّزك للكورة.</p>
+     <form className="welcome-login-form" onSubmit={saveWelcomeProfile}>
+      <label>اسمك<input value={welcomeName} onChange={e=>setWelcomeName(e.target.value)} placeholder="أكتب اسمك" autoComplete="name" autoFocus required maxLength={60}/></label>
+      <label>رقم تلفونك<input type="tel" inputMode="tel" value={welcomePhone} onChange={e=>setWelcomePhone(e.target.value)} placeholder="09XXXXXXXX أو +249..." autoComplete="tel" minLength={9} maxLength={18} required/></label>
+      {welcomeError&&<p className="welcome-login-error" role="alert">{welcomeError}</p>}
+      <button className="button button-primary full-width" type="submit" disabled={savingProfile}>{savingProfile?'لحظة واحدة...':'يلا نبدأ الكورة'} <span>←</span></button>
+     </form>
+     <small className="welcome-modal-note">خطوة بسيطة، ومافي كلمة مرور.</small>
+    </section>
+   </div>}
    {(notice||dataError)&&<div className="notice" role="status"><span>{notice||dataError}</span><button onClick={()=>{setNotice('');setDataError('');}} aria-label="إغلاق">×</button></div>}
    {page==='home'&&<div className="public-page">
     <section className="public-hero"><div className="public-hero-copy"><span className="welcome-kicker">يا مرحب بيك {profile?.name ? profile.name+' 👋' : '👋'}</span><h1>جاهز للكورة؟</h1><p>احجز زمنك وتعال ألعب.</p></div></section>
